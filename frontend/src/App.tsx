@@ -1,28 +1,22 @@
 import { Link, Navigate, Route, Routes } from "react-router";
+import LoanManagement from "./pages/admin/LoanManagement";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/admin" replace />} />
+      <Route path="/" element={<Navigate to="/admin/loans" replace />} />
 
-      <Route
-        path="/admin"
-        element={
-          <main>
-            <h1>A02 · Dashboard</h1>
-            <p>Highway Speed Loan — Admin workspace</p>
-            <Link to="/mobile">Open field officer interface</Link>
-          </main>
-        }
-      />
+      <Route path="/admin" element={<Navigate to="/admin/loans" replace />} />
+
+      <Route path="/admin/loans" element={<LoanManagement />} />
 
       <Route
         path="/mobile"
         element={
-          <main>
+          <main className="loan-page">
             <h1>M02 · Home dashboard</h1>
             <p>Highway Speed Loan — Field operations</p>
-            <Link to="/admin">Open admin workspace</Link>
+            <Link to="/admin/loans">Open loan management</Link>
           </main>
         }
       />
@@ -30,9 +24,9 @@ export default function App() {
       <Route
         path="*"
         element={
-          <main>
+          <main className="loan-page">
             <h1>Page not found</h1>
-            <Link to="/admin">Go to dashboard</Link>
+            <Link to="/admin/loans">Go to loans</Link>
           </main>
         }
       />
