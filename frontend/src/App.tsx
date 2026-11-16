@@ -1,5 +1,7 @@
 import Dashboard from './pages/Dashboard';
 import Customers from './pages/Customers';
+import CustomerAccount from './pages/CustomerAccount';
+import EditCustomer from './pages/EditCustomer';
 import {
   useEffect,
   useMemo,
@@ -182,7 +184,32 @@ function App() {
          <Customers />
        </Shell>
      }
-     />      <Route
+     />
+     <Route
+        path="/admin/customers/new"
+        element={
+          <Shell>
+            <EditCustomer/>
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/customers/:id"
+        element={
+          <Shell>
+            <CustomerAccount/>
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/customers/:id/edit"
+        element={
+          <Shell>
+            <EditCustomer/>
+          </Shell>
+        }
+      />      
+     <Route
         path="/admin/loans"
         element={
           <Shell>

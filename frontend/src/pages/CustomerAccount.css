@@ -1,0 +1,201 @@
+.cust-account-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  
+  .cust-profile-card {
+    padding: 24px;
+  }
+  
+  .cust-avatar-initials {
+    font-size: 28px;
+    font-weight: 800;
+    color: #c81e1e;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  
+  .cust-profile-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 4px;
+  }
+  
+  .cust-profile-meta {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 0 0 14px;
+  }
+  
+  .cust-loan-badge {
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  
+  .cust-divider {
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+    margin: 18px 0;
+  }
+  
+  .cust-section-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    margin-bottom: 10px;
+  }
+  
+  .cust-contact-phone {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+  }
+  
+  .cust-contact-email {
+    font-size: 13px;
+    color: #4b5563;
+    margin-bottom: 10px;
+  }
+  
+  .cust-contact-address {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+  }
+  
+  .cust-profile-actions {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .cust-full-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+  
+  /* Right Column */
+  .cust-sub-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 14px;
+  }
+  
+  .cust-loans-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  
+  .cust-loan-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 195px;
+  }
+  
+  .cust-status-settled {
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+  
+  .cust-loan-code {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+    margin-top: 12px;
+  }
+  
+  .cust-loan-amount {
+    font-size: 26px;
+    font-weight: 700;
+    color: #111827;
+    margin: 4px 0;
+    letter-spacing: -0.02em;
+  }
+  
+  .cust-loan-sub {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 16px;
+  }
+  
+  .cust-loan-footer {
+    border-top: 1px solid #f3f4f6;
+    padding-top: 12px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  
+  /* Recent Payments */
+  .cust-payments-card {
+    overflow: hidden;
+  }
+  
+  .cust-payments-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  
+  .cust-payments-head h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+  
+  .cust-payment-row {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  
+  .cust-payment-row:last-child {
+    border-bottom: 0;
+  }
+  
+  .cust-pay-date {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c81e1e;
+  }
+  
+  .cust-pay-info b {
+    display: block;
+    font-size: 13px;
+    color: #111827;
+  }
+  
+  .cust-pay-info small {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  
+  .cust-pay-amount {
+    font-size: 13px;
+    color: #111827;
+  }
+  
+  @media (max-width: 1024px) {
+    .cust-account-grid {
+      grid-template-columns: 1fr;
+    }
+    .cust-loans-row {
+      grid-template-columns: 1fr;
+    }
+  }

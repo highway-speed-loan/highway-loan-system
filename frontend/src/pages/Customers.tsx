@@ -95,8 +95,8 @@ const Customers: React.FC = () => {
             Manage customer records and active loan eligibility.
           </p>
         </div>
-        <Link className="primary-button" to="/admin/loans/new">
-          <b>＋</b> New borrower
+        <Link className="primary-button" to="/admin/customers/new">
+        <b>＋</b> New borrower
         </Link>
       </div>
 
@@ -132,11 +132,16 @@ const Customers: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {visible.map((customer) => (
+            {visible.map((customer) => (
                 <tr key={customer.id}>
                   <td>
-                    <b>{customer.name}</b>
-                    <small>{customer.id}</small>
+                    <Link
+                      to={`/admin/customers/${customer.id}`}
+                      style={{ textDecoration: 'none', color: 'inherit' }}
+                    >
+                      <b>{customer.name}</b>
+                      <small>{customer.id}</small>
+                    </Link>
                   </td>
                   <td>{customer.nic}</td>
                   <td>{customer.mobile}</td>
@@ -145,9 +150,12 @@ const Customers: React.FC = () => {
                     {customer.activeLoans} / {customer.maxLoans}
                   </td>
                   <td>
-                    <button className="text-button" type="button">
+                    <Link
+                      className="text-button"
+                      to={`/admin/customers/${customer.id}/edit`}
+                    >
                       Edit →
-                    </button>
+                    </Link>
                   </td>
                 </tr>
               ))}
