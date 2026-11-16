@@ -1,4 +1,5 @@
 import Dashboard from './pages/Dashboard';
+import Customers from './pages/Customers';
 import {
   useEffect,
   useMemo,
@@ -173,7 +174,15 @@ function App() {
             <Dashboard />
           </Shell>
         }
-      />      <Route
+      />
+      <Route
+     path="/admin/customers"
+     element={
+       <Shell>
+         <Customers />
+       </Shell>
+     }
+     />      <Route
         path="/admin/loans"
         element={
           <Shell>
@@ -240,11 +249,16 @@ function App() {
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const isDashboard = pathname === "/admin/dashboard";
+  const isCustomers = pathname.startsWith("/admin/customers");
+  const isLoansSection = !isDashboard && !isCustomers;
+
   const sectionLabel = isDashboard
     ? "Dashboard"
-    : pathname.startsWith("/admin/approvals")
-      ? "Approvals"
-      : "Loans";
+    : isCustomers
+      ? "Customers"
+      : pathname.startsWith("/admin/approvals")
+        ? "Approvals"
+        : "Loans";
 
   return (
     <div className="app-shell">
@@ -263,11 +277,14 @@ function Shell({ children }: { children: ReactNode }) {
           >
             <span>▦</span>Dashboard
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isCustomers ? "active" : ""}
+            to="/admin/customers"
+          >
             <span>♧</span>Customers
           </Link>
           <Link
-            className={!isDashboard ? "active" : ""}
+            className={isLoansSection ? "active" : ""}
             to="/admin/loans"
           >
             <span>♙</span>Loans
