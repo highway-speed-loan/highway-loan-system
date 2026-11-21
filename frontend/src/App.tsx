@@ -2,6 +2,8 @@ import Dashboard from './pages/Dashboard';
 import Customers from './pages/Customers';
 import CustomerAccount from './pages/CustomerAccount';
 import EditCustomer from './pages/EditCustomer';
+import Payments from './pages/Payments';
+import ReceiptsPrinter from './pages/ReceiptsPrinter';
 import {
   useEffect,
   useMemo,
@@ -208,7 +210,23 @@ function App() {
             <EditCustomer/>
           </Shell>
         }
-      />      
+      /> 
+      <Route
+        path="/admin/payments"
+        element={
+          <Shell>
+            <Payments />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/payments/receipts"
+        element={
+          <Shell>
+            <ReceiptsPrinter />
+          </Shell>
+        }
+      />     
      <Route
         path="/admin/loans"
         element={
@@ -277,15 +295,18 @@ function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
-  const isLoansSection = !isDashboard && !isCustomers;
+  const isPayments = pathname.startsWith("/admin/payments");
+  const isLoansSection = !isDashboard && !isCustomers && !isPayments;
 
   const sectionLabel = isDashboard
     ? "Dashboard"
     : isCustomers
       ? "Customers"
-      : pathname.startsWith("/admin/approvals")
-        ? "Approvals"
-        : "Loans";
+      : isPayments
+        ? "Payments"
+        : pathname.startsWith("/admin/approvals")
+          ? "Approvals"
+          : "Loans";
 
   return (
     <div className="app-shell">
@@ -319,10 +340,13 @@ function Shell({ children }: { children: ReactNode }) {
           <Link className="sub-link" to="/admin/approvals">
             Approvals · <PendingCount />
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isPayments ? "active" : ""}
+            to="/admin/payments"
+          >
             <span>▣</span>Payments
           </Link>
-          <Link className="sub-link" to="/admin/loans">
+          <Link className="sub-link" to="/admin/payments/receipts">
             Receipts &amp; printer
           </Link>
           <Link to="/admin/loans">
