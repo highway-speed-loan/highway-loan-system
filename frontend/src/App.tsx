@@ -1,3 +1,4 @@
+import Dashboard from './pages/Dashboard';
 import {
   useEffect,
   useMemo,
@@ -10,6 +11,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
   useParams,
 } from "react-router";
@@ -162,9 +164,16 @@ function App() {
     changeRequest(request.id, { state: "approved" });
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/admin/loans" replace />} />
-      <Route path="/admin" element={<Navigate to="/admin/loans" replace />} />
+<Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
+      <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       <Route
+        path="/admin/dashboard"
+        element={
+          <Shell>
+            <Dashboard />
+          </Shell>
+        }
+      />      <Route
         path="/admin/loans"
         element={
           <Shell>
@@ -229,10 +238,18 @@ function App() {
 }
 
 function Shell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const isDashboard = pathname === "/admin/dashboard";
+  const sectionLabel = isDashboard
+    ? "Dashboard"
+    : pathname.startsWith("/admin/approvals")
+      ? "Approvals"
+      : "Loans";
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link className="brand" to="/admin/loans">
+        <Link className="brand" to="/admin/dashboard">
           <span className="brand-mark">H</span>
           <span>
             <b>Highway Speed</b>
@@ -240,13 +257,19 @@ function Shell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <nav className="side-nav">
-          <Link to="/admin/loans">
+          <Link
+            className={isDashboard ? "active" : ""}
+            to="/admin/dashboard"
+          >
             <span>▦</span>Dashboard
           </Link>
           <Link to="/admin/loans">
             <span>♧</span>Customers
           </Link>
-          <Link className="active" to="/admin/loans">
+          <Link
+            className={!isDashboard ? "active" : ""}
+            to="/admin/loans"
+          >
             <span>♙</span>Loans
           </Link>
           <Link className="sub-link" to="/admin/approvals">
@@ -282,7 +305,7 @@ function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="workspace">
         <header className="topbar">
-          <div>Highway Speed Loan / Loans</div>
+          <div>Highway Speed Loan / {sectionLabel}</div>
           <div className="profile">
             <span>21 Oct 2026 · End of day</span>
             <i>MP</i>
