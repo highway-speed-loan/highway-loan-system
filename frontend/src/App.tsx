@@ -1,3 +1,4 @@
+import Login from "./components/Login/Login";
 import Dashboard from './pages/Dashboard';
 import Customers from './pages/Customers';
 import CustomerAccount from './pages/CustomerAccount';
@@ -169,7 +170,8 @@ function App() {
     changeRequest(request.id, { state: "approved" });
   return (
     <Routes>
-<Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
+<Route path="/" element={<Navigate to="/login" replace />} />
+<Route path="/login" element={<Login />} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       <Route
         path="/admin/dashboard"
