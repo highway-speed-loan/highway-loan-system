@@ -225,7 +225,15 @@ function App() {
         path="/admin/payments/receipts"
         element={
           <Shell>
-            <ReceiptsPrinter />
+            <ReceiptsPrinter key="printer-connected" />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/payments/receipts/unavailable"
+        element={
+          <Shell>
+            <ReceiptsPrinter key="printer-unavailable" />
           </Shell>
         }
       />     

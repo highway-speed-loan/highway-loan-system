@@ -162,6 +162,107 @@
     color: #166534;
     line-height: 1.45;
   }
+
+  .rcp-warning-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .rcp-warning-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #b42318;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rcp-warning-banner b {
+    color: #7f1d1d;
+  }
+
+  .rcp-warning-banner p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #7f1d1d;
+    line-height: 1.45;
+  }
+
+  .rcp-warning-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #7f1d1d;
+  }
+
+  .rcp-warning-facts b {
+    margin-left: 6px;
+  }
+
+  .rcp-bt-icon-off {
+    background: #fef2f2;
+    color: #b42318;
+  }
+
+  .rcp-btn-row button:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .rcp-unavailable-link,
+  .rcp-fail-attempt {
+    display: inline-flex;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c92527;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .rcp-unavailable-link:hover,
+  .rcp-fail-attempt:hover {
+    text-decoration: underline;
+  }
+
+  .rcp-fail-attempt:disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+
+  .rcp-sim-note,
+  .rcp-fail-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .rcp-sim-note {
+    color: #6b7280;
+  }
+
+  .rcp-fail-note {
+    color: #b42318;
+    font-weight: 600;
+  }
   
   /* Thermal Receipt Preview */
   .rcp-preview-panel {
@@ -297,5 +398,21 @@
   @media (max-width: 1024px) {
     .rcp-grid {
       grid-template-columns: 1fr;
+    }
+
+    .rcp-btn-row {
+      flex-wrap: wrap;
+    }
+
+    .rcp-btn-row .primary-button,
+    .rcp-btn-row .secondary-button {
+      flex: 1 1 180px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .rcp-warning-facts {
+      flex-direction: column;
+      gap: 4px;
     }
   }
