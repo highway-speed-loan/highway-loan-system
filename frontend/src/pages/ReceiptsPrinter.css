@@ -416,3 +416,190 @@
       gap: 4px;
     }
   }
+
+/* -------------------------------------------------------------
+   Thermal Receipt Print Styles (A15 / approx. 58 mm thermal roll)
+   ------------------------------------------------------------- */
+@media print {
+  /* Suppress default browser page margins, headers and footers */
+  @page {
+    margin: 0;
+  }
+
+  /* Reset document root for thermal printing */
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide all dashboard chrome, navigation, buttons, and printer status controls */
+  .sidebar,
+  .topbar,
+  .rcp-crumb,
+  .page-heading,
+  .rcp-warning-banner,
+  .rcp-left-col,
+  .rcp-preview-head,
+  .rcp-badge-pill {
+    display: none !important;
+  }
+
+  /* Neutralize layout containers: remove offsets, fixed margins, min-heights, shadows */
+  .app-shell,
+  .workspace,
+  .content,
+  .rcp-grid,
+  .rcp-preview-panel,
+  .rcp-paper-wrap {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  /* Thermal receipt printable slip (optimized for ~58 mm paper width with ~48 mm printable area) */
+  .rcp-thermal-paper {
+    display: block !important;
+    width: 48mm !important;
+    max-width: 48mm !important;
+    min-width: 48mm !important;
+    margin: 0 auto !important;
+    padding: 3mm 1.5mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* High-contrast monochrome typography */
+  .rcp-thermal-paper * {
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .rcp-paper-top {
+    gap: 2px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rcp-paper-top strong {
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.25 !important;
+  }
+
+  .rcp-paper-top span {
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .rcp-paper-top b {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    margin-top: 2px !important;
+  }
+
+  /* High-contrast reprint marker badge */
+  .rcp-reprint-tag {
+    margin-top: 3px !important;
+    background: transparent !important;
+    border: 1px solid #000000 !important;
+    color: #000000 !important;
+    font-size: 8.5px !important;
+    font-weight: 700 !important;
+    padding: 1px 5px !important;
+    border-radius: 2px !important;
+    display: inline-block !important;
+  }
+
+  /* High-contrast dashed dividers for thermal heads */
+  .rcp-paper-divider {
+    border: none !important;
+    border-top: 1px dashed #000000 !important;
+    margin: 6px 0 !important;
+  }
+
+  /* Receipt key-value rows */
+  .rcp-paper-rows {
+    gap: 4px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rcp-paper-rows div {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+
+  .rcp-paper-rows span {
+    color: #000000 !important;
+  }
+
+  .rcp-paper-rows b {
+    color: #000000 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Amount total callout */
+  .rcp-paper-total {
+    text-align: center !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rcp-paper-total small {
+    font-size: 8.5px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    margin-bottom: 2px !important;
+  }
+
+  .rcp-paper-total div {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    color: #000000 !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Collector line */
+  .rcp-paper-collector {
+    margin-top: 5px !important;
+    font-size: 9.5px !important;
+    font-weight: 600 !important;
+    color: #000000 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Footnote */
+  .rcp-paper-footnote {
+    font-size: 8.5px !important;
+    line-height: 1.35 !important;
+    color: #000000 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
