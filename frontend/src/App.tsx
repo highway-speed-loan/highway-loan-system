@@ -5,6 +5,8 @@ import CustomerAccount from './pages/CustomerAccount';
 import EditCustomer from './pages/EditCustomer';
 import Payments from './pages/Payments';
 import ReceiptsPrinter from './pages/ReceiptsPrinter';
+import RecordPayment from './pages/RecordPayment';
+import ReviewPayment from './pages/ReviewPayment';
 import {
   useEffect,
   useMemo,
@@ -285,7 +287,12 @@ function App() {
           </Shell>
         }
       />
-      <Route path="/mobile" element={<Navigate to="/admin/loans" replace />} />
+      <Route path="/mobile/payments/record" element={<RecordPayment />} />
+      <Route path="/mobile/payments/review" element={<ReviewPayment />} />
+      <Route path="/mobile/review-payment" element={<Navigate to="/mobile/payments/review" replace />} />
+      <Route path="/mobile/payments" element={<Navigate to="/mobile/payments/record" replace />} />
+      <Route path="/mobile/record-payment" element={<Navigate to="/mobile/payments/record" replace />} />
+      <Route path="/mobile" element={<Navigate to="/mobile/payments/record" replace />} />
       <Route
         path="*"
         element={
