@@ -300,8 +300,15 @@
   transition: all 0.15s;
 }
 
-.m13-primary-btn:hover {
+.m13-primary-btn:hover:not(:disabled) {
   background-color: #b71f22;
+}
+
+.m13-primary-btn:disabled {
+  background-color: #e5e7eb;
+  color: #6b7280;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .m13-secondary-btn {
@@ -319,9 +326,16 @@
   transition: all 0.15s;
 }
 
-.m13-secondary-btn:hover {
+.m13-secondary-btn:hover:not(:disabled) {
   background-color: #f9fafb;
   border-color: #9ca3af;
+}
+
+.m13-secondary-btn:disabled {
+  background-color: #f9fafb;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+  cursor: not-allowed;
 }
 
 /* Empty State Guard */

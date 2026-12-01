@@ -9,10 +9,12 @@ import {
   Handshake,
   User,
   AlertCircle,
-  Info,
-  X,
 } from 'lucide-react';
 import { type PaymentDraft, PAYMENT_DRAFT_KEY } from './RecordPayment';
+import {
+  ensureDraftIdentifiers,
+  validatePaymentDraft,
+} from '../data/demoPaymentsStorage';
 import './ReviewPayment.css';
 
 const ReviewPayment: React.FC = () => {
@@ -35,20 +37,37 @@ const ReviewPayment: React.FC = () => {
     return null;
   }, [location.state]);
 
-  // State for temporary M14 saving notification
-  const [showSavingNotice, setShowSavingNotice] = useState<boolean>(false);
+  // Guard against double-click submissions and surface validation errors
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   // Return to M12 preserving draft
   const handleEdit = () => {
+    if (isConfirming) return;
     navigate('/mobile/payments/record', { state: { draft } });
   };
 
-  // Confirm & save clicked
+  // Confirm & save clicked — validate draft, stamp stable IDs, and navigate to M14
   const handleConfirm = () => {
-    if (!draft || draft.amount <= 0) return;
-    // M14 Saving Payment is not implemented yet in this iteration.
-    // Display transparent message without recording payment or falsely updating balance.
-    setShowSavingNotice(true);
+    if (isConfirming || !draft) return;
+
+    const validation = validatePaymentDraft(draft);
+    if (!validation.valid) {
+      setConfirmError(validation.reason);
+      return;
+    }
+
+    setConfirmError(null);
+    setIsConfirming(true);
+
+    const confirmedDraft = ensureDraftIdentifiers(validation.draft);
+    try {
+      sessionStorage.setItem(PAYMENT_DRAFT_KEY, JSON.stringify(confirmedDraft));
+    } catch {
+      // Proceed with router state even if sessionStorage is restricted
+    }
+
+    navigate('/mobile/payments/saving', { state: { draft: confirmedDraft } });
   };
 
   // If draft is missing, show fallback guard screen with guidance
@@ -177,27 +196,15 @@ const ReviewPayment: React.FC = () => {
 
         {/* Main Content Area */}
         <main className="m13-content">
-          {/* Temporary M14 Notice Banner */}
-          {showSavingNotice && (
+          {confirmError && (
             <div className="m13-saving-notice" role="alert">
               <div className="m13-saving-notice-head">
                 <div className="m13-saving-notice-title">
-                  <Info size={16} aria-hidden="true" />
-                  <b>M14 Saving Payment in development</b>
+                  <AlertCircle size={16} aria-hidden="true" />
+                  <b>Cannot proceed to saving</b>
                 </div>
-                <button
-                  type="button"
-                  className="m13-notice-close"
-                  onClick={() => setShowSavingNotice(false)}
-                  aria-label="Dismiss notice"
-                >
-                  <X size={15} />
-                </button>
               </div>
-              <p>
-                The draft for <b>LKR {formattedAmount}</b> ({draft.customerName} · {draft.method}) is validated and safely preserved.
-                Saving and sync functionality will be enabled in sprint module M14. No balance was changed.
-              </p>
+              <p>{confirmError}</p>
             </div>
           )}
 
@@ -249,6 +256,7 @@ const ReviewPayment: React.FC = () => {
               type="button"
               className="m13-primary-btn"
               onClick={handleConfirm}
+              disabled={isConfirming}
             >
               Confirm &amp; save LKR {formattedShortAmount}
             </button>
@@ -257,6 +265,7 @@ const ReviewPayment: React.FC = () => {
               type="button"
               className="m13-secondary-btn"
               onClick={handleEdit}
+              disabled={isConfirming}
             >
               Edit payment
             </button>

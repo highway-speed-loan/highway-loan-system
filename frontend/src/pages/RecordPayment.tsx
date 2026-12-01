@@ -11,9 +11,16 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { INITIAL_CUSTOMERS } from '../data/customersData';
+import {
+  createDraftIdentifiers,
+  isDemoTransactionSaved,
+  roundCurrency,
+} from '../data/demoPaymentsStorage';
 import './RecordPayment.css';
 
 export interface PaymentDraft {
+  draftId?: string;
+  transactionId?: string;
   customerId: string;
   customerName: string;
   loanId: string;
@@ -71,11 +78,15 @@ const RecordPayment: React.FC = () => {
     if (location.state && (location.state as { draft?: PaymentDraft }).draft) {
       return (location.state as { draft: PaymentDraft }).draft;
     }
-    // 2. Check sessionStorage
+    // 2. Check sessionStorage (ignore if already saved in M14 so new entries start fresh)
     try {
       const stored = sessionStorage.getItem(PAYMENT_DRAFT_KEY);
       if (stored) {
-        return JSON.parse(stored) as PaymentDraft;
+        const parsed = JSON.parse(stored) as PaymentDraft;
+        if (isDemoTransactionSaved(parsed.transactionId, parsed.draftId)) {
+          return null;
+        }
+        return parsed;
       }
     } catch {
       // Ignore storage parse errors
@@ -165,23 +176,48 @@ const RecordPayment: React.FC = () => {
     }
   };
 
-  // Navigate to M13 (Review payment) and preserve draft
+  // Navigate to M13 (Review payment) and preserve draft with stable IDs
   const handleReview = () => {
     if (error || numericAmount <= 0) {
       inputRef.current?.focus();
       return;
     }
 
+    const roundedAmount = roundCurrency(numericAmount);
+    const roundedBalanceAfter = Math.max(0, roundCurrency(customer.balance - roundedAmount));
+
+    const canReuseSavedIds =
+      savedDraft &&
+      typeof savedDraft.draftId === 'string' &&
+      savedDraft.draftId.length > 0 &&
+      typeof savedDraft.transactionId === 'string' &&
+      savedDraft.transactionId.length > 0 &&
+      savedDraft.customerId === customer.id &&
+      savedDraft.loanId === customer.loanId &&
+      roundCurrency(savedDraft.currentBalance) === roundCurrency(customer.balance) &&
+      roundCurrency(savedDraft.amount) === roundedAmount &&
+      savedDraft.method === method &&
+      !isDemoTransactionSaved(savedDraft.transactionId, savedDraft.draftId);
+
+    const identifiers = canReuseSavedIds
+      ? {
+          draftId: savedDraft.draftId!,
+          transactionId: savedDraft.transactionId!,
+        }
+      : createDraftIdentifiers();
+
     const draft: PaymentDraft = {
+      draftId: identifiers.draftId,
+      transactionId: identifiers.transactionId,
       customerId: customer.id,
       customerName: customer.name,
       loanId: customer.loanId,
-      currentBalance: customer.balance,
-      amount: numericAmount,
+      currentBalance: roundCurrency(customer.balance),
+      amount: roundedAmount,
       rawAmount: amountInput,
       method,
       date: '21 October 2026',
-      balanceAfter,
+      balanceAfter: roundedBalanceAfter,
     };
 
     try {

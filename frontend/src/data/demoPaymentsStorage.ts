@@ -1,0 +1,357 @@
+import type { PaymentDraft } from '../pages/RecordPayment';
+
+export const DEMO_PAYMENTS_STORAGE_KEY = 'hsl_demo_payments_v1';
+export const DEMO_PAYMENTS_SCHEMA_VERSION = 1 as const;
+export const SAVING_IN_PROGRESS_KEY_PREFIX = 'hsl_m14_saving_status_';
+
+export interface ConfirmedPaymentDraft extends PaymentDraft {
+  draftId: string;
+  transactionId: string;
+}
+
+export interface DemoSavedPayment {
+  transactionId: string;
+  draftId: string;
+  customerId: string;
+  customerName: string;
+  loanId: string;
+  amount: number;
+  formattedAmount: string;
+  method: 'Cash' | 'Bank transfer';
+  originalBalance: number;
+  remainingBalance: number;
+  paymentDate: string;
+  savedAtIso: string;
+  isLocalDemoOnly: true;
+  syncedToServer: false;
+}
+
+export interface DemoPaymentsStoreV1 {
+  version: typeof DEMO_PAYMENTS_SCHEMA_VERSION;
+  payments: DemoSavedPayment[];
+}
+
+export type DraftValidationResult =
+  | { valid: true; draft: PaymentDraft }
+  | { valid: false; reason: string };
+
+export type StorageReadResult =
+  | { ok: true; store: DemoPaymentsStoreV1 }
+  | { ok: false; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE'; message: string };
+
+export type IdempotentSaveResult =
+  | { status: 'saved'; payment: DemoSavedPayment }
+  | { status: 'already_saved'; payment: DemoSavedPayment }
+  | { status: 'invalid'; message: string }
+  | { status: 'storage_error'; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE' | 'STORAGE_WRITE_FAILED'; message: string };
+
+export function roundCurrency(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function formatLkrAmount(value: number): string {
+  return roundCurrency(value).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function generateUniqueToken(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const timePart = Date.now().toString(36);
+  const randPart = Math.random().toString(36).slice(2, 10);
+  return `${timePart}-${randPart}`;
+}
+
+export function createDraftIdentifiers(): { draftId: string; transactionId: string } {
+  const token = generateUniqueToken();
+  const shortCode = token.replace(/-/g, '').slice(0, 10).toUpperCase();
+  return {
+    draftId: `DRF-${token}`,
+    transactionId: `TXN-DEMO-${shortCode}`,
+  };
+}
+
+export function ensureDraftIdentifiers(draft: PaymentDraft): ConfirmedPaymentDraft {
+  if (
+    typeof draft.draftId === 'string' &&
+    draft.draftId.trim().length > 0 &&
+    typeof draft.transactionId === 'string' &&
+    draft.transactionId.trim().length > 0
+  ) {
+    return {
+      ...draft,
+      draftId: draft.draftId.trim(),
+      transactionId: draft.transactionId.trim(),
+    };
+  }
+
+  const generated = createDraftIdentifiers();
+  return {
+    ...draft,
+    draftId: draft.draftId?.trim() || generated.draftId,
+    transactionId: draft.transactionId?.trim() || generated.transactionId,
+  };
+}
+
+export function validatePaymentDraft(candidate: unknown): DraftValidationResult {
+  if (!candidate || typeof candidate !== 'object') {
+    return { valid: false, reason: 'No active payment draft was found.' };
+  }
+
+  const raw = candidate as Partial<PaymentDraft>;
+
+  if (typeof raw.customerId !== 'string' || !raw.customerId.trim()) {
+    return { valid: false, reason: 'Customer ID is missing from the payment draft.' };
+  }
+  if (typeof raw.customerName !== 'string' || !raw.customerName.trim()) {
+    return { valid: false, reason: 'Customer name is missing from the payment draft.' };
+  }
+  if (typeof raw.loanId !== 'string' || !raw.loanId.trim()) {
+    return { valid: false, reason: 'Loan reference ID is missing from the payment draft.' };
+  }
+  if (raw.method !== 'Cash' && raw.method !== 'Bank transfer') {
+    return { valid: false, reason: 'Payment method must be Cash or Bank transfer.' };
+  }
+  if (typeof raw.date !== 'string' || !raw.date.trim()) {
+    return { valid: false, reason: 'Payment date is missing from the draft.' };
+  }
+  if (typeof raw.currentBalance !== 'number' || !Number.isFinite(raw.currentBalance) || raw.currentBalance <= 0) {
+    return { valid: false, reason: 'Original loan balance is invalid.' };
+  }
+  if (typeof raw.amount !== 'number' || !Number.isFinite(raw.amount) || raw.amount <= 0) {
+    return { valid: false, reason: 'Payment amount must be greater than LKR 0.00.' };
+  }
+  if (roundCurrency(raw.amount) > roundCurrency(raw.currentBalance)) {
+    return {
+      valid: false,
+      reason: `Payment amount exceeds the original balance of LKR ${formatLkrAmount(raw.currentBalance)}.`,
+    };
+  }
+
+  const expectedRemaining = Math.max(0, roundCurrency(raw.currentBalance - raw.amount));
+  if (
+    typeof raw.balanceAfter !== 'number' ||
+    !Number.isFinite(raw.balanceAfter) ||
+    raw.balanceAfter < 0 ||
+    Math.abs(roundCurrency(raw.balanceAfter) - expectedRemaining) > 0.01
+  ) {
+    return { valid: false, reason: 'Calculated remaining balance does not match the payment amount.' };
+  }
+
+  return {
+    valid: true,
+    draft: {
+      ...raw,
+      customerId: raw.customerId.trim(),
+      customerName: raw.customerName.trim(),
+      loanId: raw.loanId.trim(),
+      currentBalance: roundCurrency(raw.currentBalance),
+      amount: roundCurrency(raw.amount),
+      rawAmount: typeof raw.rawAmount === 'string' ? raw.rawAmount : formatLkrAmount(raw.amount),
+      method: raw.method,
+      date: raw.date.trim(),
+      balanceAfter: expectedRemaining,
+    },
+  };
+}
+
+function isValidSavedPaymentRecord(item: unknown): item is DemoSavedPayment {
+  if (!item || typeof item !== 'object') return false;
+  const record = item as Partial<DemoSavedPayment>;
+  return (
+    typeof record.transactionId === 'string' &&
+    record.transactionId.length > 0 &&
+    typeof record.draftId === 'string' &&
+    record.draftId.length > 0 &&
+    typeof record.customerId === 'string' &&
+    typeof record.customerName === 'string' &&
+    typeof record.loanId === 'string' &&
+    typeof record.amount === 'number' &&
+    Number.isFinite(record.amount) &&
+    (record.method === 'Cash' || record.method === 'Bank transfer') &&
+    typeof record.originalBalance === 'number' &&
+    Number.isFinite(record.originalBalance) &&
+    typeof record.remainingBalance === 'number' &&
+    Number.isFinite(record.remainingBalance)
+  );
+}
+
+export function readDemoPaymentsStore(): StorageReadResult {
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(DEMO_PAYMENTS_STORAGE_KEY);
+  } catch {
+    return {
+      ok: false,
+      code: 'STORAGE_UNAVAILABLE',
+      message: 'Browser local storage is blocked or unavailable on this device.',
+    };
+  }
+
+  if (raw === null) {
+    return {
+      ok: true,
+      store: {
+        version: DEMO_PAYMENTS_SCHEMA_VERSION,
+        payments: [],
+      },
+    };
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<DemoPaymentsStoreV1>;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      parsed.version !== DEMO_PAYMENTS_SCHEMA_VERSION ||
+      !Array.isArray(parsed.payments) ||
+      !parsed.payments.every(isValidSavedPaymentRecord)
+    ) {
+      return {
+        ok: false,
+        code: 'CORRUPTED_STORAGE',
+        message: 'Saved local demo payment data is corrupted or uses an unsupported format.',
+      };
+    }
+
+    return {
+      ok: true,
+      store: {
+        version: DEMO_PAYMENTS_SCHEMA_VERSION,
+        payments: parsed.payments,
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'CORRUPTED_STORAGE',
+      message: 'Saved local demo payment data could not be parsed.',
+    };
+  }
+}
+
+export function findSavedDemoPayment(
+  transactionId?: string,
+  draftId?: string
+): { ok: true; payment: DemoSavedPayment | null } | { ok: false; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE'; message: string } {
+  if (!transactionId && !draftId) {
+    return { ok: true, payment: null };
+  }
+
+  const readResult = readDemoPaymentsStore();
+  if (!readResult.ok) {
+    return readResult;
+  }
+
+  const match =
+    readResult.store.payments.find(
+      (item) =>
+        (transactionId && item.transactionId === transactionId) ||
+        (draftId && item.draftId === draftId)
+    ) || null;
+
+  return { ok: true, payment: match };
+}
+
+export function isDemoTransactionSaved(transactionId?: string, draftId?: string): boolean {
+  const result = findSavedDemoPayment(transactionId, draftId);
+  return result.ok && result.payment !== null;
+}
+
+export function saveDemoPaymentIdempotently(draftInput: ConfirmedPaymentDraft): IdempotentSaveResult {
+  const validation = validatePaymentDraft(draftInput);
+  if (!validation.valid) {
+    return { status: 'invalid', message: validation.reason };
+  }
+
+  const confirmed = ensureDraftIdentifiers(validation.draft);
+  const readResult = readDemoPaymentsStore();
+  if (!readResult.ok) {
+    return {
+      status: 'storage_error',
+      code: readResult.code,
+      message: readResult.message,
+    };
+  }
+
+  // Idempotent guard: never create a duplicate record for the same draft or transaction ID
+  const existing = readResult.store.payments.find(
+    (item) =>
+      item.transactionId === confirmed.transactionId ||
+      item.draftId === confirmed.draftId
+  );
+
+  if (existing) {
+    return {
+      status: 'already_saved',
+      payment: existing,
+    };
+  }
+
+  const remainingBalance = Math.max(
+    0,
+    roundCurrency(confirmed.currentBalance - confirmed.amount)
+  );
+
+  const newRecord: DemoSavedPayment = {
+    transactionId: confirmed.transactionId,
+    draftId: confirmed.draftId,
+    customerId: confirmed.customerId,
+    customerName: confirmed.customerName,
+    loanId: confirmed.loanId,
+    amount: confirmed.amount,
+    formattedAmount: formatLkrAmount(confirmed.amount),
+    method: confirmed.method,
+    originalBalance: confirmed.currentBalance,
+    remainingBalance,
+    paymentDate: confirmed.date,
+    savedAtIso: new Date().toISOString(),
+    isLocalDemoOnly: true,
+    syncedToServer: false,
+  };
+
+  const nextStore: DemoPaymentsStoreV1 = {
+    version: DEMO_PAYMENTS_SCHEMA_VERSION,
+    payments: [newRecord, ...readResult.store.payments],
+  };
+
+  try {
+    window.localStorage.setItem(DEMO_PAYMENTS_STORAGE_KEY, JSON.stringify(nextStore));
+  } catch (err) {
+    const isQuotaError =
+      err instanceof DOMException &&
+      (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+    return {
+      status: 'storage_error',
+      code: 'STORAGE_WRITE_FAILED',
+      message: isQuotaError
+        ? 'Local device storage is full. Please free browser storage space and retry.'
+        : 'Unable to write the demo payment to local device storage.',
+    };
+  }
+
+  return {
+    status: 'saved',
+    payment: newRecord,
+  };
+}
+
+export function resetCorruptedDemoPaymentsStore(): boolean {
+  try {
+    const emptyStore: DemoPaymentsStoreV1 = {
+      version: DEMO_PAYMENTS_SCHEMA_VERSION,
+      payments: [],
+    };
+    window.localStorage.setItem(DEMO_PAYMENTS_STORAGE_KEY, JSON.stringify(emptyStore));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getSavingStatusSessionKey(transactionId: string): string {
+  return `${SAVING_IN_PROGRESS_KEY_PREFIX}${transactionId}`;
+}
