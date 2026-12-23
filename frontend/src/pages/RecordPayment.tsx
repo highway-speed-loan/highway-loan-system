@@ -21,6 +21,7 @@ import './RecordPayment.css';
 export interface PaymentDraft {
   draftId?: string;
   transactionId?: string;
+  receiptId?: string;
   customerId: string;
   customerName: string;
   loanId: string;
@@ -76,7 +77,11 @@ const RecordPayment: React.FC = () => {
   const savedDraft = useMemo(() => {
     // 1. Check router state (e.g. from M13 "Edit payment")
     if (location.state && (location.state as { draft?: PaymentDraft }).draft) {
-      return (location.state as { draft: PaymentDraft }).draft;
+      const stateDraft = (location.state as { draft: PaymentDraft }).draft;
+      if (isDemoTransactionSaved(stateDraft.transactionId, stateDraft.draftId)) {
+        return null;
+      }
+      return stateDraft;
     }
     // 2. Check sessionStorage (ignore if already saved in M14 so new entries start fresh)
     try {
@@ -203,12 +208,16 @@ const RecordPayment: React.FC = () => {
       ? {
           draftId: savedDraft.draftId!,
           transactionId: savedDraft.transactionId!,
+          receiptId:
+            savedDraft.receiptId ||
+            `RCP-DEMO-${savedDraft.transactionId!.replace(/^TXN-DEMO-/i, '')}`,
         }
       : createDraftIdentifiers();
 
     const draft: PaymentDraft = {
       draftId: identifiers.draftId,
       transactionId: identifiers.transactionId,
+      receiptId: identifiers.receiptId,
       customerId: customer.id,
       customerName: customer.name,
       loanId: customer.loanId,

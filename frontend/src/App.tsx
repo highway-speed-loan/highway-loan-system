@@ -8,6 +8,7 @@ import ReceiptsPrinter from './pages/ReceiptsPrinter';
 import RecordPayment from './pages/RecordPayment';
 import ReviewPayment from './pages/ReviewPayment';
 import SavingPayment from './pages/SavingPayment';
+import PaymentSuccess from './pages/PaymentSuccess';
 import {
   useEffect,
   useMemo,
@@ -291,6 +292,8 @@ function App() {
       <Route path="/mobile/payments/record" element={<RecordPayment />} />
       <Route path="/mobile/payments/review" element={<ReviewPayment />} />
       <Route path="/mobile/payments/saving" element={<SavingPayment />} />
+      <Route path="/mobile/payments/success" element={<PaymentSuccess />} />
+      <Route path="/mobile/payment-success" element={<Navigate to="/mobile/payments/success" replace />} />
       <Route path="/mobile/saving-payment" element={<Navigate to="/mobile/payments/saving" replace />} />
       <Route path="/mobile/review-payment" element={<Navigate to="/mobile/payments/review" replace />} />
       <Route path="/mobile/payments" element={<Navigate to="/mobile/payments/record" replace />} />

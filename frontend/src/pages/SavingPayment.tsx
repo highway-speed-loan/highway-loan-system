@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router';
 import {
   ArrowLeft,
@@ -21,6 +21,7 @@ import {
   type ConfirmedPaymentDraft,
   type DemoSavedPayment,
   DEMO_PAYMENTS_STORAGE_KEY,
+  LAST_SAVED_TXN_KEY,
   ensureDraftIdentifiers,
   findSavedDemoPayment,
   formatLkrAmount,
@@ -169,6 +170,36 @@ const SavingPayment: React.FC = () => {
 
   const savingInFlightRef = useRef<boolean>(false);
 
+  const navigateToPaymentSuccess = useCallback(
+    (payment: DemoSavedPayment) => {
+      try {
+        sessionStorage.setItem(LAST_SAVED_TXN_KEY, payment.transactionId);
+        sessionStorage.removeItem(PAYMENT_DRAFT_KEY);
+        sessionStorage.removeItem(getSavingStatusSessionKey(payment.transactionId));
+      } catch {
+        // Ignore storage cleanup errors
+      }
+
+      navigate(
+        `/mobile/payments/success?txn=${encodeURIComponent(payment.transactionId)}`,
+        {
+          replace: true,
+          state: { transactionId: payment.transactionId },
+        }
+      );
+    },
+    [navigate]
+  );
+
+  // If already saved (e.g. direct revisit or refresh), redirect cleanly to M15 without re-saving
+  useEffect(() => {
+    if (phase !== 'saved' || !savedPayment) {
+      return;
+    }
+
+    navigateToPaymentSuccess(savedPayment);
+  }, [phase, savedPayment, navigateToPaymentSuccess]);
+
   // Execute idempotent local save when in saving phase
   useEffect(() => {
     if (phase !== 'saving' || !confirmedDraft) {
@@ -204,11 +235,13 @@ const SavingPayment: React.FC = () => {
         setWasAlreadySaved(false);
         setErrorInfo(null);
         setPhase('saved');
+        navigateToPaymentSuccess(result.payment);
       } else if (result.status === 'already_saved') {
         setSavedPayment(result.payment);
         setWasAlreadySaved(true);
         setErrorInfo(null);
         setPhase('saved');
+        navigateToPaymentSuccess(result.payment);
       } else if (result.status === 'storage_error') {
         setErrorInfo({
           code: result.code,
@@ -233,7 +266,7 @@ const SavingPayment: React.FC = () => {
         // Ignore cleanup failure
       }
     };
-  }, [phase, confirmedDraft, saveAttempt]);
+  }, [phase, confirmedDraft, saveAttempt, navigateToPaymentSuccess]);
 
   const isSaving = phase === 'saving';
 
@@ -374,7 +407,7 @@ const SavingPayment: React.FC = () => {
     phase === 'saving'
       ? 'Saving collection locally on this device'
       : phase === 'saved'
-        ? 'Temporary demo completion · M14'
+        ? 'Opening payment confirmation...'
         : 'Local demo save could not complete';
 
   const offlineBannerText =
@@ -470,7 +503,7 @@ const SavingPayment: React.FC = () => {
             </section>
           )}
 
-          {/* SAVED STATE: Clearly Labelled Temporary Demo-Completion State */}
+          {/* SAVED STATE: Brief transition fallback while navigating to M15 */}
           {phase === 'saved' && (
             <section
               className="m14-status-card m14-status-card-saved"
@@ -482,15 +515,15 @@ const SavingPayment: React.FC = () => {
               </div>
 
               <span className="m14-phase-pill m14-phase-pill-demo">
-                TEMPORARY DEMO COMPLETION · M14
+                SAVED ON THIS DEVICE
               </span>
 
               <h2 className="m14-status-title">Payment saved locally (Demo)</h2>
 
               <p className="m14-status-message">
                 {wasAlreadySaved
-                  ? `Existing local demo record verified for ${displayCustomerName}. Duplicate creation was prevented.`
-                  : `Saved to browser localStorage for ${displayCustomerName}. M15 (Receipt), M16, and M17 are not implemented yet, so this temporary M14 completion screen is shown.`}
+                  ? `Existing local demo record verified for ${displayCustomerName}. Opening confirmation...`
+                  : `Saved to browser localStorage for ${displayCustomerName}. Opening Payment Success...`}
               </p>
             </section>
           )}

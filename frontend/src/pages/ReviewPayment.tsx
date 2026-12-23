@@ -13,6 +13,8 @@ import {
 import { type PaymentDraft, PAYMENT_DRAFT_KEY } from './RecordPayment';
 import {
   ensureDraftIdentifiers,
+  findSavedDemoPayment,
+  LAST_SAVED_TXN_KEY,
   validatePaymentDraft,
 } from '../data/demoPaymentsStorage';
 import './ReviewPayment.css';
@@ -37,6 +39,13 @@ const ReviewPayment: React.FC = () => {
     return null;
   }, [location.state]);
 
+  // Prevent backward navigation from re-submitting an already saved transaction
+  const alreadySavedPayment = useMemo(() => {
+    if (!draft) return null;
+    const lookup = findSavedDemoPayment(draft.transactionId, draft.draftId);
+    return lookup.ok ? lookup.payment : null;
+  }, [draft]);
+
   // Guard against double-click submissions and surface validation errors
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
@@ -49,7 +58,7 @@ const ReviewPayment: React.FC = () => {
 
   // Confirm & save clicked — validate draft, stamp stable IDs, and navigate to M14
   const handleConfirm = () => {
-    if (isConfirming || !draft) return;
+    if (isConfirming || !draft || alreadySavedPayment) return;
 
     const validation = validatePaymentDraft(draft);
     if (!validation.valid) {
@@ -69,6 +78,101 @@ const ReviewPayment: React.FC = () => {
 
     navigate('/mobile/payments/saving', { state: { draft: confirmedDraft } });
   };
+
+  // If this draft was already saved, prevent accidental duplicate re-submission
+  if (alreadySavedPayment) {
+    return (
+      <div className="m13-mobile-viewport">
+        <div className="m13-mobile-frame">
+          <header className="m13-header">
+            <div className="m13-header-title-box">
+              <h1>Review payment</h1>
+              <span className="m13-header-subtitle">Payment already recorded</span>
+            </div>
+          </header>
+
+          <main className="m13-content m13-empty-state">
+            <div className="m13-empty-card">
+              <AlertCircle size={36} className="m13-empty-icon" aria-hidden="true" />
+              <h2>Payment already saved</h2>
+              <p>
+                Transaction <strong>{alreadySavedPayment.transactionId}</strong> for{' '}
+                <strong>{alreadySavedPayment.customerName}</strong> has already been recorded on
+                this device.
+              </p>
+              <div className="m13-actions" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  className="m13-primary-btn"
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem(
+                        LAST_SAVED_TXN_KEY,
+                        alreadySavedPayment.transactionId
+                      );
+                      sessionStorage.removeItem(PAYMENT_DRAFT_KEY);
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    navigate(
+                      `/mobile/payments/success?txn=${encodeURIComponent(alreadySavedPayment.transactionId)}`,
+                      {
+                        replace: true,
+                        state: { transactionId: alreadySavedPayment.transactionId },
+                      }
+                    );
+                  }}
+                >
+                  View payment success →
+                </button>
+                <button
+                  type="button"
+                  className="m13-secondary-btn"
+                  onClick={() => {
+                    try {
+                      sessionStorage.removeItem(PAYMENT_DRAFT_KEY);
+                      sessionStorage.removeItem(LAST_SAVED_TXN_KEY);
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    navigate('/mobile/payments/record', { replace: true });
+                  }}
+                >
+                  Record new payment
+                </button>
+              </div>
+            </div>
+          </main>
+
+          <footer className="m13-bottom-nav" aria-label="Mobile navigation">
+            <Link to="/mobile" className="m13-nav-item">
+              <Home size={20} />
+              <span>Home</span>
+            </Link>
+            <Link to="/admin/customers" className="m13-nav-item">
+              <Users size={20} />
+              <span>Customers</span>
+            </Link>
+            <Link to="/mobile/payments/record" className="m13-nav-item m13-nav-active">
+              <div className="m13-nav-icon-wrap">
+                <Wallet size={19} />
+              </div>
+              <span>Collections</span>
+            </Link>
+            <Link to="/admin/loans" className="m13-nav-item">
+              <Handshake size={20} />
+              <span>Recovery</span>
+            </Link>
+            <Link to="/admin/dashboard" className="m13-nav-item">
+              <User size={20} />
+              <span>Profile</span>
+            </Link>
+            <div className="m13-home-indicator" aria-hidden="true" />
+          </footer>
+        </div>
+      </div>
+    );
+  }
 
   // If draft is missing, show fallback guard screen with guidance
   if (!draft || !draft.amount || draft.amount <= 0) {

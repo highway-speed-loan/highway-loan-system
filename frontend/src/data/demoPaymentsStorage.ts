@@ -3,14 +3,17 @@ import type { PaymentDraft } from '../pages/RecordPayment';
 export const DEMO_PAYMENTS_STORAGE_KEY = 'hsl_demo_payments_v1';
 export const DEMO_PAYMENTS_SCHEMA_VERSION = 1 as const;
 export const SAVING_IN_PROGRESS_KEY_PREFIX = 'hsl_m14_saving_status_';
+export const LAST_SAVED_TXN_KEY = 'hsl_m15_last_saved_txn_id';
 
 export interface ConfirmedPaymentDraft extends PaymentDraft {
   draftId: string;
   transactionId: string;
+  receiptId: string;
 }
 
 export interface DemoSavedPayment {
   transactionId: string;
+  receiptId?: string;
   draftId: string;
   customerId: string;
   customerName: string;
@@ -65,34 +68,66 @@ function generateUniqueToken(): string {
   return `${timePart}-${randPart}`;
 }
 
-export function createDraftIdentifiers(): { draftId: string; transactionId: string } {
+export function deriveReceiptId(transactionId: string, existingReceiptId?: string): string {
+  if (typeof existingReceiptId === 'string' && existingReceiptId.trim().length > 0) {
+    return existingReceiptId.trim();
+  }
+  const suffix = transactionId.replace(/^TXN-DEMO-/i, '').replace(/^TXN-/i, '');
+  return `RCP-DEMO-${suffix}`;
+}
+
+export function formatSavedPaymentDateTime(paymentDate: string, savedAtIso?: string): string {
+  const shortDate = paymentDate.includes('October')
+    ? paymentDate.replace('October', 'Oct')
+    : paymentDate;
+
+  if (typeof savedAtIso === 'string' && savedAtIso.trim().length > 0) {
+    const parsed = new Date(savedAtIso);
+    if (!Number.isNaN(parsed.getTime())) {
+      const timeStr = parsed.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      return `${shortDate} · ${timeStr}`;
+    }
+  }
+
+  return shortDate;
+}
+
+export function createDraftIdentifiers(): {
+  draftId: string;
+  transactionId: string;
+  receiptId: string;
+} {
   const token = generateUniqueToken();
   const shortCode = token.replace(/-/g, '').slice(0, 10).toUpperCase();
+  const transactionId = `TXN-DEMO-${shortCode}`;
   return {
     draftId: `DRF-${token}`,
-    transactionId: `TXN-DEMO-${shortCode}`,
+    transactionId,
+    receiptId: deriveReceiptId(transactionId),
   };
 }
 
 export function ensureDraftIdentifiers(draft: PaymentDraft): ConfirmedPaymentDraft {
-  if (
-    typeof draft.draftId === 'string' &&
-    draft.draftId.trim().length > 0 &&
-    typeof draft.transactionId === 'string' &&
-    draft.transactionId.trim().length > 0
-  ) {
-    return {
-      ...draft,
-      draftId: draft.draftId.trim(),
-      transactionId: draft.transactionId.trim(),
-    };
-  }
-
   const generated = createDraftIdentifiers();
+  const draftId =
+    typeof draft.draftId === 'string' && draft.draftId.trim().length > 0
+      ? draft.draftId.trim()
+      : generated.draftId;
+  const transactionId =
+    typeof draft.transactionId === 'string' && draft.transactionId.trim().length > 0
+      ? draft.transactionId.trim()
+      : generated.transactionId;
+  const receiptId = deriveReceiptId(transactionId, draft.receiptId);
+
   return {
     ...draft,
-    draftId: draft.draftId?.trim() || generated.draftId,
-    transactionId: draft.transactionId?.trim() || generated.transactionId,
+    draftId,
+    transactionId,
+    receiptId,
   };
 }
 
@@ -298,6 +333,7 @@ export function saveDemoPaymentIdempotently(draftInput: ConfirmedPaymentDraft): 
 
   const newRecord: DemoSavedPayment = {
     transactionId: confirmed.transactionId,
+    receiptId: deriveReceiptId(confirmed.transactionId, confirmed.receiptId),
     draftId: confirmed.draftId,
     customerId: confirmed.customerId,
     customerName: confirmed.customerName,
