@@ -378,7 +378,14 @@ const MobileReceipt: React.FC = () => {
               {isOfficeCopyPreview ? 'Office copy print preview' : 'Digital demo receipt'}
             </span>
           </div>
-          <span className="m16-pending-sync-chip">Pending sync</span>
+          <Link
+            to={`/mobile/payments/pending-sync?txn=${encodeURIComponent(payment.transactionId)}`}
+            state={{ transactionId: payment.transactionId }}
+            className="m16-pending-sync-chip"
+            aria-label="View pending sync details"
+          >
+            Pending sync
+          </Link>
         </header>
 
         {/* Offline / Local Status Banner */}

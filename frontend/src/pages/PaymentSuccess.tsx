@@ -205,7 +205,14 @@ const PaymentSuccess: React.FC = () => {
             <h1>Payment saved</h1>
             <span className="m15-header-subtitle">Saved locally on this device · Demo</span>
           </div>
-          <span className="m15-pending-sync-chip">Pending sync</span>
+          <Link
+            to={`/mobile/payments/pending-sync?txn=${encodeURIComponent(payment.transactionId)}`}
+            state={{ transactionId: payment.transactionId }}
+            className="m15-pending-sync-chip"
+            aria-label="View pending sync details"
+          >
+            Pending sync
+          </Link>
         </header>
 
         {/* Offline / Local Status Banner */}

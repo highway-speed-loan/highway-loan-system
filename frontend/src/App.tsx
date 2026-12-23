@@ -10,6 +10,7 @@ import ReviewPayment from './pages/ReviewPayment';
 import SavingPayment from './pages/SavingPayment';
 import PaymentSuccess from './pages/PaymentSuccess';
 import MobileReceipt from './pages/MobileReceipt';
+import PendingSyncPayment from './pages/PendingSyncPayment';
 import {
   useEffect,
   useMemo,
@@ -295,6 +296,9 @@ function App() {
       <Route path="/mobile/payments/saving" element={<SavingPayment />} />
       <Route path="/mobile/payments/success" element={<PaymentSuccess />} />
       <Route path="/mobile/payments/receipt" element={<MobileReceipt />} />
+      <Route path="/mobile/payments/pending-sync" element={<PendingSyncPayment />} />
+      <Route path="/mobile/pending-sync" element={<Navigate to="/mobile/payments/pending-sync" replace />} />
+      <Route path="/mobile/payments/saved" element={<Navigate to="/mobile/payments/pending-sync" replace />} />
       <Route path="/mobile/payment-receipt" element={<Navigate to="/mobile/payments/receipt" replace />} />
       <Route path="/mobile/payment-success" element={<Navigate to="/mobile/payments/success" replace />} />
       <Route path="/mobile/saving-payment" element={<Navigate to="/mobile/payments/saving" replace />} />
