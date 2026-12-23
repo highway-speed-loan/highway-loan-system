@@ -1,0 +1,783 @@
+/* ==========================================================================
+   M16 · Mobile Receipt — Field-Officer Receipt & Print Styles
+   Highway Speed Loan Mobile Web UI
+   ========================================================================== */
+
+.m16-mobile-viewport {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+.m16-mobile-frame {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
+}
+
+/* Top Header */
+.m16-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 12px;
+  background-color: #ffffff;
+}
+
+.m16-back-btn {
+  background: none;
+  border: none;
+  padding: 6px;
+  margin-left: -6px;
+  color: #111827;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.m16-back-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.m16-header-title-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.m16-header-title-box h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: #111827;
+}
+
+.m16-header-subtitle {
+  font-size: 12.5px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.m16-pending-sync-chip {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #92400e;
+  background-color: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+/* Offline Banner */
+.m16-offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 12.5px;
+  color: #6b7280;
+  background-color: #fafafa;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.m16-offline-icon {
+  flex-shrink: 0;
+  color: #6b7280;
+}
+
+/* Main Content Area */
+.m16-content {
+  flex: 1;
+  padding: 16px 20px 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+/* Office Copy Preview Control Bar */
+.m16-office-bar {
+  background-color: #1e1e24;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.m16-office-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.m16-office-bar-head strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.m16-office-bar-head p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #d1d5db;
+  line-height: 1.4;
+}
+
+.m16-office-close {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.m16-office-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.m16-office-bar-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Printable Receipt Slip Card */
+.m16-receipt-card {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.m16-receipt-office-mode {
+  border: 2px solid #1e1e24;
+  box-shadow: 0 6px 20px rgba(30, 30, 36, 0.12);
+}
+
+.m16-brand-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m16-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.m16-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #cb2628;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.m16-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m16-brand-text strong {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+
+.m16-brand-text span {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.m16-receipt-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.m16-receipt-doc-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #374151;
+}
+
+.m16-receipt-sync-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #92400e;
+  background-color: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.m16-office-stamp {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #1e1e24;
+  background-color: #f3f4f6;
+  border: 1.5px dashed #1e1e24;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.m16-dashed-divider {
+  border-top: 1px dashed #d1d5db;
+}
+
+.m16-ref-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m16-ref-pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.m16-ref-pair span {
+  color: #6b7280;
+}
+
+.m16-ref-pair b {
+  color: #111827;
+  font-weight: 700;
+  text-align: right;
+}
+
+.m16-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.m16-amount-callout {
+  background-color: #edf7f0;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.m16-amount-callout small {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #166534;
+}
+
+.m16-amount-figure {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #11843e;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.m16-method-chip {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #14532d;
+  background-color: #dcfce7;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.m16-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m16-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.m16-row span {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.m16-row b {
+  color: #111827;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.m16-remaining-val {
+  color: #11843e !important;
+}
+
+.m16-receipt-footnote {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+/* Share & Reprint Feedback Panels */
+.m16-feedback-banner {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: #166534;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m16-feedback-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.m16-feedback-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #14532d;
+}
+
+.m16-feedback-close {
+  background: none;
+  border: none;
+  color: #14532d;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  border-radius: 4px;
+}
+
+.m16-feedback-banner p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.m16-share-fallback {
+  margin: 4px 0 0;
+  padding: 10px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #111827;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: all;
+}
+
+.m16-reprint-panel {
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #78350f;
+}
+
+.m16-reprint-panel-error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #7f1d1d;
+}
+
+.m16-reprint-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.m16-reprint-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.m16-reprint-panel p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Local Demo Disclosure */
+.m16-demo-notice {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m16-demo-notice-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #1f2937;
+}
+
+.m16-demo-notice p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+.m16-demo-notice code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  background-color: #e5e7eb;
+  color: #111827;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Action Buttons */
+.m16-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m16-action-pair {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 10px;
+}
+
+.m16-primary-btn {
+  height: 50px;
+  background-color: #cb2628;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(203, 38, 40, 0.2);
+  transition: background-color 0.15s;
+}
+
+.m16-primary-btn:hover {
+  background-color: #b71f22;
+}
+
+.m16-secondary-btn {
+  height: 48px;
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.m16-secondary-btn:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.m16-compact-btn {
+  height: 42px;
+  font-size: 13.5px;
+}
+
+.m16-full-btn {
+  width: 100%;
+}
+
+/* Empty / Missing State Guard */
+.m16-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m16-empty-card {
+  width: 100%;
+  text-align: center;
+  padding: 30px 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.m16-empty-icon {
+  color: #cb2628;
+}
+
+.m16-empty-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.m16-empty-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* Five-Tab Mobile Bottom Navigation */
+.m16-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 6px 12px 2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 10;
+}
+
+.m16-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  text-decoration: none;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: color 0.15s;
+}
+
+.m16-nav-item:hover {
+  color: #111827;
+}
+
+.m16-nav-active {
+  color: #cb2628 !important;
+  font-weight: 700;
+}
+
+.m16-nav-icon-wrap {
+  background-color: #fef2f2;
+  padding: 4px 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cb2628;
+}
+
+.m16-home-indicator {
+  width: 130px;
+  height: 4px;
+  background-color: #111827;
+  border-radius: 100px;
+  margin: 6px auto 4px;
+  flex-basis: 100%;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 480px) {
+  .m16-mobile-viewport {
+    background-color: #ffffff;
+  }
+
+  .m16-mobile-frame {
+    box-shadow: none;
+    max-width: 100%;
+  }
+
+  .m16-bottom-nav {
+    position: fixed;
+  }
+}
+
+@media (max-width: 360px) {
+  .m16-content {
+    padding: 14px 14px 104px;
+  }
+
+  .m16-amount-figure {
+    font-size: 24px;
+  }
+
+  .m16-action-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Receipt-Only Print Styles (Office Copy / Mobile Thermal Slip)
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide all non-receipt UI chrome */
+  .m16-header,
+  .m16-offline-banner,
+  .m16-office-bar,
+  .m16-feedback-banner,
+  .m16-reprint-panel,
+  .m16-demo-notice,
+  .m16-actions,
+  .m16-bottom-nav,
+  .m16-home-indicator {
+    display: none !important;
+  }
+
+  .m16-mobile-viewport,
+  .m16-mobile-frame,
+  .m16-content {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .m16-receipt-card {
+    width: 68mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 4mm !important;
+    border: 1px solid #000000 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .m16-receipt-card * {
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .m16-brand-mark {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  .m16-receipt-sync-tag,
+  .m16-method-chip,
+  .m16-office-stamp {
+    background: transparent !important;
+    border: 1px solid #000000 !important;
+  }
+
+  .m16-amount-callout {
+    background: transparent !important;
+    border: 1px solid #000000 !important;
+  }
+
+  .m16-dashed-divider {
+    border-top: 1px dashed #000000 !important;
+  }
+}

@@ -1,6 +1,7 @@
 import type { PaymentDraft } from '../pages/RecordPayment';
 
 export const DEMO_PAYMENTS_STORAGE_KEY = 'hsl_demo_payments_v1';
+export const DEMO_REPRINT_REQUESTS_STORAGE_KEY = 'hsl_demo_reprint_requests_v1';
 export const DEMO_PAYMENTS_SCHEMA_VERSION = 1 as const;
 export const SAVING_IN_PROGRESS_KEY_PREFIX = 'hsl_m14_saving_status_';
 export const LAST_SAVED_TXN_KEY = 'hsl_m15_last_saved_txn_id';
@@ -24,6 +25,7 @@ export interface DemoSavedPayment {
   originalBalance: number;
   remainingBalance: number;
   paymentDate: string;
+  collectedBy?: string;
   savedAtIso: string;
   isLocalDemoOnly: true;
   syncedToServer: false;
@@ -33,6 +35,28 @@ export interface DemoPaymentsStoreV1 {
   version: typeof DEMO_PAYMENTS_SCHEMA_VERSION;
   payments: DemoSavedPayment[];
 }
+
+export interface DemoReprintRequest {
+  requestId: string;
+  receiptId: string;
+  transactionId: string;
+  loanId: string;
+  customerId: string;
+  requestedAtIso: string;
+  status: 'queued_locally';
+  isLocalDemoOnly: true;
+  syncedToServer: false;
+}
+
+export interface DemoReprintRequestsStoreV1 {
+  version: typeof DEMO_PAYMENTS_SCHEMA_VERSION;
+  requests: DemoReprintRequest[];
+}
+
+export type ReprintRequestResult =
+  | { status: 'requested'; request: DemoReprintRequest }
+  | { status: 'already_requested'; request: DemoReprintRequest }
+  | { status: 'storage_error'; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE' | 'STORAGE_WRITE_FAILED'; message: string };
 
 export type DraftValidationResult =
   | { valid: true; draft: PaymentDraft }
@@ -270,9 +294,10 @@ export function readDemoPaymentsStore(): StorageReadResult {
 
 export function findSavedDemoPayment(
   transactionId?: string,
-  draftId?: string
+  draftId?: string,
+  receiptId?: string
 ): { ok: true; payment: DemoSavedPayment | null } | { ok: false; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE'; message: string } {
-  if (!transactionId && !draftId) {
+  if (!transactionId && !draftId && !receiptId) {
     return { ok: true, payment: null };
   }
 
@@ -285,7 +310,8 @@ export function findSavedDemoPayment(
     readResult.store.payments.find(
       (item) =>
         (transactionId && item.transactionId === transactionId) ||
-        (draftId && item.draftId === draftId)
+        (draftId && item.draftId === draftId) ||
+        (receiptId && deriveReceiptId(item.transactionId, item.receiptId) === receiptId)
     ) || null;
 
   return { ok: true, payment: match };
@@ -390,4 +416,160 @@ export function resetCorruptedDemoPaymentsStore(): boolean {
 
 export function getSavingStatusSessionKey(transactionId: string): string {
   return `${SAVING_IN_PROGRESS_KEY_PREFIX}${transactionId}`;
+}
+
+function isValidReprintRequestRecord(item: unknown): item is DemoReprintRequest {
+  if (!item || typeof item !== 'object') return false;
+  const record = item as Partial<DemoReprintRequest>;
+  return (
+    typeof record.requestId === 'string' &&
+    record.requestId.length > 0 &&
+    typeof record.receiptId === 'string' &&
+    record.receiptId.length > 0 &&
+    typeof record.transactionId === 'string' &&
+    record.transactionId.length > 0 &&
+    typeof record.loanId === 'string' &&
+    typeof record.customerId === 'string' &&
+    typeof record.requestedAtIso === 'string' &&
+    record.status === 'queued_locally'
+  );
+}
+
+export function readDemoReprintRequestsStore():
+  | { ok: true; store: DemoReprintRequestsStoreV1 }
+  | { ok: false; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE'; message: string } {
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(DEMO_REPRINT_REQUESTS_STORAGE_KEY);
+  } catch {
+    return {
+      ok: false,
+      code: 'STORAGE_UNAVAILABLE',
+      message: 'Browser local storage is blocked or unavailable on this device.',
+    };
+  }
+
+  if (raw === null) {
+    return {
+      ok: true,
+      store: {
+        version: DEMO_PAYMENTS_SCHEMA_VERSION,
+        requests: [],
+      },
+    };
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<DemoReprintRequestsStoreV1>;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      parsed.version !== DEMO_PAYMENTS_SCHEMA_VERSION ||
+      !Array.isArray(parsed.requests) ||
+      !parsed.requests.every(isValidReprintRequestRecord)
+    ) {
+      return {
+        ok: false,
+        code: 'CORRUPTED_STORAGE',
+        message: 'Saved local reprint request data is corrupted.',
+      };
+    }
+
+    return {
+      ok: true,
+      store: {
+        version: DEMO_PAYMENTS_SCHEMA_VERSION,
+        requests: parsed.requests,
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'CORRUPTED_STORAGE',
+      message: 'Saved local reprint request data could not be parsed.',
+    };
+  }
+}
+
+export function findDemoReprintRequest(
+  receiptId: string,
+  transactionId: string
+):
+  | { ok: true; request: DemoReprintRequest | null }
+  | { ok: false; code: 'STORAGE_UNAVAILABLE' | 'CORRUPTED_STORAGE'; message: string } {
+  const readResult = readDemoReprintRequestsStore();
+  if (!readResult.ok) {
+    return readResult;
+  }
+
+  const match =
+    readResult.store.requests.find(
+      (item) => item.receiptId === receiptId && item.transactionId === transactionId
+    ) || null;
+
+  return { ok: true, request: match };
+}
+
+export function requestDemoOfficeReprint(payment: DemoSavedPayment): ReprintRequestResult {
+  const receiptId = deriveReceiptId(payment.transactionId, payment.receiptId);
+  const readResult = readDemoReprintRequestsStore();
+  if (!readResult.ok) {
+    return {
+      status: 'storage_error',
+      code: readResult.code,
+      message: readResult.message,
+    };
+  }
+
+  // Idempotent guard: reuse existing local reprint request for the exact same receipt
+  const existing = readResult.store.requests.find(
+    (item) => item.receiptId === receiptId && item.transactionId === payment.transactionId
+  );
+  if (existing) {
+    return {
+      status: 'already_requested',
+      request: existing,
+    };
+  }
+
+  const shortCode = generateUniqueToken().replace(/-/g, '').slice(0, 8).toUpperCase();
+  const newRequest: DemoReprintRequest = {
+    requestId: `RPR-DEMO-${shortCode}`,
+    receiptId,
+    transactionId: payment.transactionId,
+    loanId: payment.loanId,
+    customerId: payment.customerId,
+    requestedAtIso: new Date().toISOString(),
+    status: 'queued_locally',
+    isLocalDemoOnly: true,
+    syncedToServer: false,
+  };
+
+  const nextStore: DemoReprintRequestsStoreV1 = {
+    version: DEMO_PAYMENTS_SCHEMA_VERSION,
+    requests: [newRequest, ...readResult.store.requests],
+  };
+
+  try {
+    window.localStorage.setItem(
+      DEMO_REPRINT_REQUESTS_STORAGE_KEY,
+      JSON.stringify(nextStore)
+    );
+  } catch (err) {
+    const isQuotaError =
+      err instanceof DOMException &&
+      (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+    return {
+      status: 'storage_error',
+      code: 'STORAGE_WRITE_FAILED',
+      message: isQuotaError
+        ? 'Local device storage is full. Unable to save reprint request.'
+        : 'Unable to write the local demo reprint request.',
+    };
+  }
+
+  return {
+    status: 'requested',
+    request: newRequest,
+  };
 }

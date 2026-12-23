@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams, Link } from 'react-router';
 import {
   WifiOff,
@@ -10,8 +10,6 @@ import {
   Check,
   Receipt,
   AlertCircle,
-  Info,
-  X,
   HardDrive,
 } from 'lucide-react';
 import { PAYMENT_DRAFT_KEY } from './RecordPayment';
@@ -100,7 +98,20 @@ const PaymentSuccess: React.FC = () => {
     };
   }, [searchParams, location.state]);
 
-  const [showReceiptNotice, setShowReceiptNotice] = useState<boolean>(false);
+  const handleViewReceipt = () => {
+    if (lookup.status !== 'found') return;
+    try {
+      sessionStorage.setItem(LAST_SAVED_TXN_KEY, lookup.payment.transactionId);
+    } catch {
+      // Ignore storage errors
+    }
+    navigate(
+      `/mobile/payments/receipt?txn=${encodeURIComponent(lookup.payment.transactionId)}`,
+      {
+        state: { transactionId: lookup.payment.transactionId },
+      }
+    );
+  };
 
   const handleBackToDailyCollections = () => {
     try {
@@ -205,32 +216,6 @@ const PaymentSuccess: React.FC = () => {
 
         {/* Main Content Area */}
         <main className="m15-content">
-          {/* Temporary M16 View Receipt Notice */}
-          {showReceiptNotice && (
-            <div className="m15-receipt-notice" role="status" aria-live="polite">
-              <div className="m15-receipt-notice-head">
-                <div className="m15-receipt-notice-title">
-                  <Info size={16} aria-hidden="true" />
-                  <b>M16 Digital Receipt coming next</b>
-                </div>
-                <button
-                  type="button"
-                  className="m15-notice-close"
-                  onClick={() => setShowReceiptNotice(false)}
-                  aria-label="Dismiss receipt notice"
-                >
-                  <X size={15} />
-                </button>
-              </div>
-              <p>
-                Receipt <b>{receiptNumber}</b> for <b>LKR {payment.formattedAmount}</b> (
-                {payment.customerName} · {payment.method}) is safely stored under transaction{' '}
-                <b>{payment.transactionId}</b>. Digital receipt preview and printing will be added
-                in module M16.
-              </p>
-            </div>
-          )}
-
           {/* Green Success Hero Card */}
           <section className="m15-success-card" aria-label="Payment recorded confirmation">
             <div className="m15-check-circle" aria-hidden="true">
@@ -325,7 +310,7 @@ const PaymentSuccess: React.FC = () => {
             <button
               type="button"
               className="m15-primary-btn"
-              onClick={() => setShowReceiptNotice(true)}
+              onClick={handleViewReceipt}
             >
               <Receipt size={18} aria-hidden="true" />
               <span>View receipt</span>
