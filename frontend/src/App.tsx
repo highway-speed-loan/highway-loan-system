@@ -5,6 +5,10 @@ import CustomerAccount from './pages/CustomerAccount';
 import EditCustomer from './pages/EditCustomer';
 import Payments from './pages/Payments';
 import ReceiptsPrinter from './pages/ReceiptsPrinter';
+import Users from './pages/Users';
+import Settings from './pages/Settings';
+import FieldLogin from './pages/field/FieldLogin';
+import FieldProfile from './pages/field/FieldProfile';
 import {
   useEffect,
   useMemo,
@@ -172,6 +176,11 @@ function App() {
     <Routes>
 <Route path="/" element={<Navigate to="/login" replace />} />
 <Route path="/login" element={<Login />} />
+      <Route path="/field" element={<Navigate to="/field/login" replace />} />
+      <Route path="/field/login" element={<FieldLogin />} />
+      <Route path="/field/profile" element={<FieldProfile />} />
+      <Route path="/admin/users" element={<Shell><Users /></Shell>} />
+      <Route path="/admin/settings" element={<Shell><Settings /></Shell>} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       <Route
         path="/admin/dashboard"
@@ -298,9 +307,15 @@ function Shell({ children }: { children: ReactNode }) {
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
   const isPayments = pathname.startsWith("/admin/payments");
-  const isLoansSection = !isDashboard && !isCustomers && !isPayments;
+  const isUsers = pathname === "/admin/users";
+  const isSettings = pathname === "/admin/settings";
+  const isLoansSection = !isDashboard && !isCustomers && !isPayments && !isUsers && !isSettings;
 
-  const sectionLabel = isDashboard
+  const sectionLabel = isUsers
+    ? "Users"
+    : isSettings
+    ? "Settings"
+    : isDashboard
     ? "Dashboard"
     : isCustomers
       ? "Customers"
@@ -360,10 +375,10 @@ function Shell({ children }: { children: ReactNode }) {
           <Link to="/admin/loans">
             <span>▥</span>Reports
           </Link>
-          <Link to="/admin/loans">
+          <Link className={isUsers ? "active" : ""} to="/admin/users">
             <span>♙</span>Users
           </Link>
-          <Link to="/admin/loans">
+          <Link className={isSettings ? "active" : ""} to="/admin/settings">
             <span>⚙</span>Settings
           </Link>
         </nav>
@@ -378,7 +393,7 @@ function Shell({ children }: { children: ReactNode }) {
           <div>Highway Speed Loan / {sectionLabel}</div>
           <div className="profile">
             <span>21 Oct 2026 · End of day</span>
-            <i>MP</i>
+            <i>DP</i>
             <span>
               <b>Dinesh Perera</b>
               <small>Administrator</small>
