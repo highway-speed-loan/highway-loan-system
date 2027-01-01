@@ -9,6 +9,12 @@ import Users from './pages/Users';
 import Settings from './pages/Settings';
 import FieldLogin from './pages/field/FieldLogin';
 import FieldProfile from './pages/field/FieldProfile';
+import RecordPayment from './pages/RecordPayment';
+import ReviewPayment from './pages/ReviewPayment';
+import SavingPayment from './pages/SavingPayment';
+import PaymentSuccess from './pages/PaymentSuccess';
+import MobileReceipt from './pages/MobileReceipt';
+import PendingSyncPayment from './pages/PendingSyncPayment';
 import {
   useEffect,
   useMemo,
@@ -234,7 +240,15 @@ function App() {
         path="/admin/payments/receipts"
         element={
           <Shell>
-            <ReceiptsPrinter />
+            <ReceiptsPrinter key="printer-connected" />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/payments/receipts/unavailable"
+        element={
+          <Shell>
+            <ReceiptsPrinter key="printer-unavailable" />
           </Shell>
         }
       />     
@@ -286,7 +300,21 @@ function App() {
           </Shell>
         }
       />
-      <Route path="/mobile" element={<Navigate to="/admin/loans" replace />} />
+      <Route path="/mobile/payments/record" element={<RecordPayment />} />
+      <Route path="/mobile/payments/review" element={<ReviewPayment />} />
+      <Route path="/mobile/payments/saving" element={<SavingPayment />} />
+      <Route path="/mobile/payments/success" element={<PaymentSuccess />} />
+      <Route path="/mobile/payments/receipt" element={<MobileReceipt />} />
+      <Route path="/mobile/payments/pending-sync" element={<PendingSyncPayment />} />
+      <Route path="/mobile/pending-sync" element={<Navigate to="/mobile/payments/pending-sync" replace />} />
+      <Route path="/mobile/payments/saved" element={<Navigate to="/mobile/payments/pending-sync" replace />} />
+      <Route path="/mobile/payment-receipt" element={<Navigate to="/mobile/payments/receipt" replace />} />
+      <Route path="/mobile/payment-success" element={<Navigate to="/mobile/payments/success" replace />} />
+      <Route path="/mobile/saving-payment" element={<Navigate to="/mobile/payments/saving" replace />} />
+      <Route path="/mobile/review-payment" element={<Navigate to="/mobile/payments/review" replace />} />
+      <Route path="/mobile/payments" element={<Navigate to="/mobile/payments/record" replace />} />
+      <Route path="/mobile/record-payment" element={<Navigate to="/mobile/payments/record" replace />} />
+      <Route path="/mobile" element={<Navigate to="/mobile/payments/record" replace />} />
       <Route
         path="*"
         element={

@@ -1,0 +1,488 @@
+/* ==========================================================================
+   M12 · Record Payment — Mobile Field-Officer Styles
+   Highway Speed Loan Mobile Web UI
+   ========================================================================== */
+
+/* Outer responsive wrapper (centers on desktop, full-width on mobile) */
+.m12-mobile-viewport {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Mobile Frame (standard ~420px mobile canvas) */
+.m12-mobile-frame {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
+}
+
+/* Top Header */
+.m12-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 20px 10px;
+  background-color: #ffffff;
+}
+
+.m12-back-btn {
+  background: none;
+  border: none;
+  padding: 6px;
+  margin-top: 2px;
+  margin-left: -6px;
+  color: #111827;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.m12-back-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.m12-header-title-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m12-header-title-box h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: #111827;
+}
+
+.m12-header-date {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* Offline Banner */
+.m12-offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 12.5px;
+  color: #6b7280;
+  background-color: #fafafa;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.m12-offline-icon {
+  flex-shrink: 0;
+  color: #6b7280;
+}
+
+/* 3-Step Stepper */
+.m12-stepper {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.m12-step {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  position: relative;
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.m12-step-num {
+  font-weight: 600;
+}
+
+.m12-step-label {
+  font-weight: 500;
+}
+
+.m12-step-active {
+  color: #cb2628;
+}
+
+.m12-step-active .m12-step-num,
+.m12-step-active .m12-step-label {
+  font-weight: 700;
+}
+
+.m12-step-active .m12-step-line {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #cb2628;
+  border-radius: 2px;
+}
+
+/* Main Content Area */
+.m12-content {
+  flex: 1;
+  padding: 18px 20px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+/* Customer Card */
+.m12-customer-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.m12-customer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.m12-customer-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.m12-customer-id {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.m12-loan-badge {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #fee2e2;
+  letter-spacing: 0.2px;
+}
+
+/* Form Sections */
+.m12-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m12-section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+/* Large Amount Input Container */
+.m12-amount-box {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  padding: 14px 18px;
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.m12-amount-box:focus-within {
+  border-color: #cb2628;
+  box-shadow: 0 0 0 3px rgba(203, 38, 40, 0.1);
+}
+
+.m12-amount-box-error {
+  border-color: #b42318 !important;
+  background-color: #fffbfa;
+}
+
+.m12-amount-box-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15) !important;
+}
+
+.m12-amount-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 30px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.5px;
+  font-family: inherit;
+  padding: 0;
+  margin: 0;
+}
+
+.m12-amount-input::placeholder {
+  color: #9ca3af;
+}
+
+/* Error message */
+.m12-error-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #b42318;
+  margin-top: -2px;
+}
+
+/* Quick Amount Buttons Row */
+.m12-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.m12-quick-btn {
+  height: 44px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1f2937;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.m12-quick-btn:hover {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.m12-quick-btn-active {
+  border-color: #cb2628;
+  color: #cb2628;
+  background-color: #fef2f2;
+}
+
+/* Payment Method Row */
+.m12-method-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.m12-method-btn {
+  height: 46px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.m12-method-btn:hover {
+  background-color: #f9fafb;
+}
+
+.m12-method-btn-active {
+  background-color: #cb2628;
+  border-color: #cb2628;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.m12-method-btn-active:hover {
+  background-color: #b71f22;
+}
+
+/* Balance Card */
+.m12-balance-card {
+  background-color: #fff5f5;
+  border: 1px solid #fee2e2;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m12-balance-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+.m12-balance-label {
+  color: #6b7280;
+}
+
+.m12-balance-val {
+  color: #111827;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.m12-balance-note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* Information Block */
+.m12-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.m12-info-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+.m12-info-advance {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+/* Primary Action Button */
+.m12-primary-btn {
+  margin-top: 4px;
+  height: 50px;
+  background-color: #cb2628;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(203, 38, 40, 0.2);
+  transition: all 0.15s;
+}
+
+.m12-primary-btn:hover:not(:disabled) {
+  background-color: #b71f22;
+}
+
+.m12-primary-btn:disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Mobile Bottom Navigation */
+.m12-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 6px 12px 2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 10;
+}
+
+.m12-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  text-decoration: none;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: color 0.15s;
+}
+
+.m12-nav-item:hover {
+  color: #111827;
+}
+
+.m12-nav-active {
+  color: #cb2628 !important;
+  font-weight: 700;
+}
+
+.m12-nav-icon-wrap {
+  background-color: #fef2f2;
+  padding: 4px 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cb2628;
+}
+
+.m12-home-indicator {
+  width: 130px;
+  height: 4px;
+  background-color: #111827;
+  border-radius: 100px;
+  margin: 6px auto 4px;
+  flex-basis: 100%;
+}
+
+/* Responsive media queries */
+@media (max-width: 480px) {
+  .m12-mobile-viewport {
+    background-color: #ffffff;
+  }
+
+  .m12-mobile-frame {
+    box-shadow: none;
+    max-width: 100%;
+  }
+
+  .m12-bottom-nav {
+    position: fixed;
+  }
+}
