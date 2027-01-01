@@ -1,3 +1,4 @@
+import logo from "./assets/highway-speed-loan-logo.jpeg";
 import Login from "./components/Login/Login";
 import Dashboard from './pages/Dashboard';
 import Customers from './pages/Customers';
@@ -5,6 +6,9 @@ import CustomerAccount from './pages/CustomerAccount';
 import EditCustomer from './pages/EditCustomer';
 import Payments from './pages/Payments';
 import ReceiptsPrinter from './pages/ReceiptsPrinter';
+import OverdueAccounts from './pages/OverdueAccounts';
+import DebtRecovery from './pages/DebtRecovery';
+import Reports from './pages/Reports';
 import {
   useEffect,
   useMemo,
@@ -228,6 +232,30 @@ function App() {
             <ReceiptsPrinter />
           </Shell>
         }
+      />
+      <Route
+        path="/admin/overdue"
+        element={
+          <Shell>
+            <OverdueAccounts />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/recovery"
+        element={
+          <Shell>
+            <DebtRecovery />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/reports"
+        element={
+          <Shell>
+            <Reports />
+          </Shell>
+        }
       />     
      <Route
         path="/admin/loans"
@@ -298,7 +326,16 @@ function Shell({ children }: { children: ReactNode }) {
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
   const isPayments = pathname.startsWith("/admin/payments");
-  const isLoansSection = !isDashboard && !isCustomers && !isPayments;
+  const isOverdue = pathname.startsWith("/admin/overdue");
+  const isRecovery = pathname.startsWith("/admin/recovery");
+  const isReports = pathname.startsWith("/admin/reports");
+  const isLoansSection =
+    !isDashboard &&
+    !isCustomers &&
+    !isPayments &&
+    !isOverdue &&
+    !isRecovery &&
+    !isReports;
 
   const sectionLabel = isDashboard
     ? "Dashboard"
@@ -306,15 +343,25 @@ function Shell({ children }: { children: ReactNode }) {
       ? "Customers"
       : isPayments
         ? "Payments"
-        : pathname.startsWith("/admin/approvals")
-          ? "Approvals"
-          : "Loans";
+        : isOverdue
+          ? "Overdue"
+          : isRecovery
+            ? "Debt recovery"
+            : isReports
+              ? "Reports"
+              : pathname.startsWith("/admin/approvals")
+                ? "Approvals"
+                : "Loans";
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <Link className="brand" to="/admin/dashboard">
-          <span className="brand-mark">H</span>
+          <img
+            src={logo}
+            alt="Highway Speed Loan logo"
+            className="brand-mark"
+          />
           <span>
             <b>Highway Speed</b>
             <small>LOAN MANAGEMENT</small>
@@ -351,13 +398,22 @@ function Shell({ children }: { children: ReactNode }) {
           <Link className="sub-link" to="/admin/payments/receipts">
             Receipts &amp; printer
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isOverdue ? "active" : ""}
+            to="/admin/overdue"
+          >
             <span>◷</span>Overdue
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isRecovery ? "active" : ""}
+            to="/admin/recovery"
+          >
             <span>♧</span>Recovery
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isReports ? "active" : ""}
+            to="/admin/reports"
+          >
             <span>▥</span>Reports
           </Link>
           <Link to="/admin/loans">

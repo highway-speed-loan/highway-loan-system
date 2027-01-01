@@ -3,7 +3,6 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  margin-bottom: 16px;
 }
 
 .dash-kpi-card {
@@ -15,7 +14,7 @@
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--muted);
   margin-bottom: 12px;
 }
 
@@ -29,31 +28,32 @@
 }
 
 .dash-icon-box.icon-red {
-  background: #fef2f2;
-  color: #c81e1e;
+  background: #fff0ef;
+  color: var(--red);
 }
 
 .dash-icon-box.icon-green {
-  background: #ecfdf5;
-  color: #16a34a;
+  background: #edf7f0;
+  color: var(--green);
 }
 
 .dash-icon-box.icon-amber {
   background: #fffbeb;
-  color: #d97706;
+  color: #b45309;
 }
 
 .dash-kpi-value {
   font-size: 24px;
   font-weight: 700;
-  color: #111827;
+  color: #232329;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   margin-bottom: 4px;
 }
 
 .dash-kpi-sub {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 /* Quick Action Row */
@@ -61,7 +61,6 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-bottom: 16px;
 }
 
 .dash-action-card {
@@ -71,7 +70,7 @@
 .dash-action-title {
   font-size: 15px;
   font-weight: 700;
-  color: #111827;
+  color: #232329;
   margin-bottom: 6px;
 }
 
@@ -81,7 +80,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #c81e1e;
+  color: var(--red);
   text-decoration: none;
 }
 
@@ -94,7 +93,6 @@
   display: grid;
   grid-template-columns: 1.85fr 1fr;
   gap: 16px;
-  margin-bottom: 16px;
 }
 
 .dash-panel {
@@ -105,7 +103,7 @@
 .dash-table-head h2 {
   font-size: 16px;
   font-weight: 700;
-  color: #111827;
+  color: #232329;
   margin: 0 0 2px;
 }
 
@@ -118,11 +116,16 @@
 
 .dash-pill {
   font-size: 12px;
-  color: #4b5563;
-  background: #f3f4f6;
-  padding: 4px 10px;
+  color: #4b4c56;
+  background: #f3f3f6;
+  padding: 5px 10px;
   border-radius: 6px;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.dash-pill:hover {
+  background: #eaeaf0;
+  color: #232329;
 }
 
 /* Bar Chart */
@@ -138,9 +141,10 @@
   flex-direction: column;
   justify-content: space-between;
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--muted);
   padding-bottom: 24px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-bars {
@@ -159,13 +163,14 @@
 
 .dash-bar-val {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--muted);
   margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-bar-val.is-today {
   font-weight: 700;
-  color: #111827;
+  color: #232329;
 }
 
 .dash-bar-track {
@@ -178,23 +183,34 @@
 
 .dash-bar-fill {
   width: 100%;
-  background: #c81e1e;
+  background: var(--red);
   border-radius: 6px 6px 0 0;
   transition: height 0.25s ease;
+  min-height: 2px;
 }
 
 .dash-bar-day {
   margin-top: 8px;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--muted);
   padding: 2px 7px;
   border-radius: 5px;
 }
 
 .dash-bar-day.is-today {
-  background: #c81e1e;
+  background: var(--red);
   color: #ffffff;
   font-weight: 600;
+}
+
+.dash-empty-chart {
+  height: 195px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
 }
 
 /* Collection Position */
@@ -216,18 +232,19 @@
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
-  color: #4b5563;
+  color: var(--muted);
 }
 
 .dash-stat-row strong {
-  color: #111827;
+  color: #232329;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-progress-track {
   width: 100%;
   height: 8px;
-  background: #e5e7eb;
+  background: #e5e6eb;
   border-radius: 999px;
   overflow: hidden;
   margin-top: 14px;
@@ -235,7 +252,7 @@
 
 .dash-progress-fill {
   height: 100%;
-  background: #16a34a;
+  background: var(--green);
   border-radius: 999px;
 }
 
@@ -254,12 +271,102 @@
   text-decoration: none;
 }
 
-/* Recent Payments Table Header */
+.dash-warning-banner:hover {
+  background: #fef3c7;
+}
+
+.dash-ok-banner {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #edf7f0;
+  border: 1px solid #ccebd6;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+/* Recent Payments Table */
 .dash-table-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 18px 20px 14px;
+}
+
+.dash-row-link {
+  display: block;
+}
+
+.dash-row-link:hover b {
+  color: var(--red);
+}
+
+.dash-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Error & Loading States */
+.dash-error-card {
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: #f4d3d0;
+  background: #fff8f8;
+}
+
+.dash-error-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #b42318;
+}
+
+.dash-error-info b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+.dash-error-card button {
+  gap: 8px;
+}
+
+.dash-skeleton .dash-skel-line {
+  background: linear-gradient(90deg, #f0f0f3 25%, #e6e6eb 50%, #f0f0f3 75%);
+  background-size: 200% 100%;
+  animation: dash-shimmer 1.2s infinite;
+  border-radius: 6px;
+  height: 14px;
+  margin-bottom: 12px;
+}
+
+.dash-skeleton .dash-skel-line.short {
+  width: 48%;
+}
+
+.dash-skeleton .dash-skel-line.big {
+  width: 72%;
+  height: 26px;
+}
+
+.dash-skeleton .dash-skel-line.medium {
+  width: 60%;
+  margin-bottom: 0;
+}
+
+@keyframes dash-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (max-width: 1100px) {

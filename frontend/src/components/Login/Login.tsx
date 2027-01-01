@@ -1,20 +1,37 @@
 import { useState, type FormEvent } from "react";
-import { ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router";
+import { ShieldCheck, Eye, EyeOff, ArrowRight } from "lucide-react";
 import logo from "../../assets/highway-speed-loan-logo.jpeg";
+import { isBackendConfigured } from "../../services/apiClient";
 import "./Login.css";
 
 export default function Login() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
+  const showDevAdminBypass = !isBackendConfigured();
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage(
-      "Authentication service is not connected yet. Please contact your administrator."
+      "Authentication service is not connected yet. Use the Admin Demo Bypass below or contact your administrator."
     );
+  };
+
+  const handleAdminBypass = () => {
+    localStorage.setItem(
+      "hsl_demo_user",
+      JSON.stringify({
+        name: "Dinesh Perera",
+        role: "Administrator",
+        branch: "Colombo Branch",
+      })
+    );
+    navigate("/admin/dashboard");
   };
 
   return (
@@ -164,6 +181,17 @@ export default function Login() {
               <button type="submit" className="login-submit">
                 Sign in
               </button>
+
+              {showDevAdminBypass && (
+                <button
+                  type="button"
+                  className="login-bypass"
+                  onClick={handleAdminBypass}
+                >
+                  <span>Continue as Admin (Demo)</span>
+                  <ArrowRight size={16} />
+                </button>
+              )}
 
             </form>
 
