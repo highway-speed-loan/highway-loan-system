@@ -162,6 +162,107 @@
     color: #166534;
     line-height: 1.45;
   }
+
+  .rcp-warning-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .rcp-warning-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #b42318;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rcp-warning-banner b {
+    color: #7f1d1d;
+  }
+
+  .rcp-warning-banner p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #7f1d1d;
+    line-height: 1.45;
+  }
+
+  .rcp-warning-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #7f1d1d;
+  }
+
+  .rcp-warning-facts b {
+    margin-left: 6px;
+  }
+
+  .rcp-bt-icon-off {
+    background: #fef2f2;
+    color: #b42318;
+  }
+
+  .rcp-btn-row button:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .rcp-unavailable-link,
+  .rcp-fail-attempt {
+    display: inline-flex;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c92527;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .rcp-unavailable-link:hover,
+  .rcp-fail-attempt:hover {
+    text-decoration: underline;
+  }
+
+  .rcp-fail-attempt:disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+
+  .rcp-sim-note,
+  .rcp-fail-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .rcp-sim-note {
+    color: #6b7280;
+  }
+
+  .rcp-fail-note {
+    color: #b42318;
+    font-weight: 600;
+  }
   
   /* Thermal Receipt Preview */
   .rcp-preview-panel {
@@ -298,4 +399,207 @@
     .rcp-grid {
       grid-template-columns: 1fr;
     }
+
+    .rcp-btn-row {
+      flex-wrap: wrap;
+    }
+
+    .rcp-btn-row .primary-button,
+    .rcp-btn-row .secondary-button {
+      flex: 1 1 180px;
+    }
   }
+
+  @media (max-width: 700px) {
+    .rcp-warning-facts {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+
+/* -------------------------------------------------------------
+   Thermal Receipt Print Styles (A15 / approx. 58 mm thermal roll)
+   ------------------------------------------------------------- */
+@media print {
+  /* Suppress default browser page margins, headers and footers */
+  @page {
+    margin: 0;
+  }
+
+  /* Reset document root for thermal printing */
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide all dashboard chrome, navigation, buttons, and printer status controls */
+  .sidebar,
+  .topbar,
+  .rcp-crumb,
+  .page-heading,
+  .rcp-warning-banner,
+  .rcp-left-col,
+  .rcp-preview-head,
+  .rcp-badge-pill {
+    display: none !important;
+  }
+
+  /* Neutralize layout containers: remove offsets, fixed margins, min-heights, shadows */
+  .app-shell,
+  .workspace,
+  .content,
+  .rcp-grid,
+  .rcp-preview-panel,
+  .rcp-paper-wrap {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  /* Thermal receipt printable slip (optimized for ~58 mm paper width with ~48 mm printable area) */
+  .rcp-thermal-paper {
+    display: block !important;
+    width: 48mm !important;
+    max-width: 48mm !important;
+    min-width: 48mm !important;
+    margin: 0 auto !important;
+    padding: 3mm 1.5mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* High-contrast monochrome typography */
+  .rcp-thermal-paper * {
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .rcp-paper-top {
+    gap: 2px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rcp-paper-top strong {
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.25 !important;
+  }
+
+  .rcp-paper-top span {
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .rcp-paper-top b {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    margin-top: 2px !important;
+  }
+
+  /* High-contrast reprint marker badge */
+  .rcp-reprint-tag {
+    margin-top: 3px !important;
+    background: transparent !important;
+    border: 1px solid #000000 !important;
+    color: #000000 !important;
+    font-size: 8.5px !important;
+    font-weight: 700 !important;
+    padding: 1px 5px !important;
+    border-radius: 2px !important;
+    display: inline-block !important;
+  }
+
+  /* High-contrast dashed dividers for thermal heads */
+  .rcp-paper-divider {
+    border: none !important;
+    border-top: 1px dashed #000000 !important;
+    margin: 6px 0 !important;
+  }
+
+  /* Receipt key-value rows */
+  .rcp-paper-rows {
+    gap: 4px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rcp-paper-rows div {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+
+  .rcp-paper-rows span {
+    color: #000000 !important;
+  }
+
+  .rcp-paper-rows b {
+    color: #000000 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Amount total callout */
+  .rcp-paper-total {
+    text-align: center !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rcp-paper-total small {
+    font-size: 8.5px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    margin-bottom: 2px !important;
+  }
+
+  .rcp-paper-total div {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    color: #000000 !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Collector line */
+  .rcp-paper-collector {
+    margin-top: 5px !important;
+    font-size: 9.5px !important;
+    font-weight: 600 !important;
+    color: #000000 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Footnote */
+  .rcp-paper-footnote {
+    font-size: 8.5px !important;
+    line-height: 1.35 !important;
+    color: #000000 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
