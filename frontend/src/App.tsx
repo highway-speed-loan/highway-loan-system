@@ -9,6 +9,16 @@ import ReceiptsPrinter from './pages/ReceiptsPrinter';
 import OverdueAccounts from './pages/OverdueAccounts';
 import DebtRecovery from './pages/DebtRecovery';
 import Reports from './pages/Reports';
+import Users from './pages/Users';
+import Settings from './pages/Settings';
+import FieldLogin from './pages/field/FieldLogin';
+import FieldProfile from './pages/field/FieldProfile';
+import RecordPayment from './pages/RecordPayment';
+import ReviewPayment from './pages/ReviewPayment';
+import SavingPayment from './pages/SavingPayment';
+import PaymentSuccess from './pages/PaymentSuccess';
+import MobileReceipt from './pages/MobileReceipt';
+import PendingSyncPayment from './pages/PendingSyncPayment';
 import {
   useEffect,
   useMemo,
@@ -19,12 +29,15 @@ import {
 import {
   Link,
   Navigate,
+  Outlet,
   Route,
   Routes,
   useLocation,
   useNavigate,
   useParams,
 } from "react-router";
+import { useAuth } from "./auth/useAuth";
+import { isBackendConfigured } from "./services/apiClient";
 
 type Loan = {
   id: string;
@@ -176,6 +189,12 @@ function App() {
     <Routes>
 <Route path="/" element={<Navigate to="/login" replace />} />
 <Route path="/login" element={<Login />} />
+      <Route path="/field" element={<Navigate to="/field/login" replace />} />
+      <Route path="/field/login" element={<FieldLogin />} />
+      <Route path="/field/profile" element={<FieldProfile />} />
+<Route element={<RequireAuth />}>
+      <Route path="/admin/users" element={<Shell><Users /></Shell>} />
+      <Route path="/admin/settings" element={<Shell><Settings /></Shell>} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       <Route
         path="/admin/dashboard"
@@ -229,7 +248,15 @@ function App() {
         path="/admin/payments/receipts"
         element={
           <Shell>
-            <ReceiptsPrinter />
+            <ReceiptsPrinter key="printer-connected" />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/payments/receipts/unavailable"
+        element={
+          <Shell>
+            <ReceiptsPrinter key="printer-unavailable" />
           </Shell>
         }
       />
@@ -305,7 +332,21 @@ function App() {
           </Shell>
         }
       />
-      <Route path="/mobile" element={<Navigate to="/admin/loans" replace />} />
+      <Route path="/mobile/payments/record" element={<RecordPayment />} />
+      <Route path="/mobile/payments/review" element={<ReviewPayment />} />
+      <Route path="/mobile/payments/saving" element={<SavingPayment />} />
+      <Route path="/mobile/payments/success" element={<PaymentSuccess />} />
+      <Route path="/mobile/payments/receipt" element={<MobileReceipt />} />
+      <Route path="/mobile/payments/pending-sync" element={<PendingSyncPayment />} />
+      <Route path="/mobile/pending-sync" element={<Navigate to="/mobile/payments/pending-sync" replace />} />
+      <Route path="/mobile/payments/saved" element={<Navigate to="/mobile/payments/pending-sync" replace />} />
+      <Route path="/mobile/payment-receipt" element={<Navigate to="/mobile/payments/receipt" replace />} />
+      <Route path="/mobile/payment-success" element={<Navigate to="/mobile/payments/success" replace />} />
+      <Route path="/mobile/saving-payment" element={<Navigate to="/mobile/payments/saving" replace />} />
+      <Route path="/mobile/review-payment" element={<Navigate to="/mobile/payments/review" replace />} />
+      <Route path="/mobile/payments" element={<Navigate to="/mobile/payments/record" replace />} />
+      <Route path="/mobile/record-payment" element={<Navigate to="/mobile/payments/record" replace />} />
+      <Route path="/mobile" element={<Navigate to="/mobile/payments/record" replace />} />
       <Route
         path="*"
         element={
@@ -317,27 +358,54 @@ function App() {
           </Shell>
         }
       />
+      </Route>
     </Routes>
   );
 }
 
+function RequireAuth() {
+  const { status, user } = useAuth();
+  const hasDemoSession =
+    !isBackendConfigured() && Boolean(localStorage.getItem("hsl_demo_user"));
+
+  if (status === "loading") {
+    return <main className="content">Checking your sign-in...</main>;
+  }
+  if (!hasDemoSession && (status !== "authenticated" || !user)) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+}
+
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
   const isPayments = pathname.startsWith("/admin/payments");
   const isOverdue = pathname.startsWith("/admin/overdue");
   const isRecovery = pathname.startsWith("/admin/recovery");
   const isReports = pathname.startsWith("/admin/reports");
+  const isUsers = pathname === "/admin/users";
+  const isSettings = pathname === "/admin/settings";
   const isLoansSection =
     !isDashboard &&
     !isCustomers &&
     !isPayments &&
     !isOverdue &&
     !isRecovery &&
-    !isReports;
+    !isReports &&
+    !isUsers &&
+    !isSettings;
 
-  const sectionLabel = isDashboard
+  const sectionLabel = isUsers
+    ? "Users"
+    : isSettings
+    ? "Settings"
+    : isDashboard
     ? "Dashboard"
     : isCustomers
       ? "Customers"
@@ -353,6 +421,28 @@ function Shell({ children }: { children: ReactNode }) {
                 ? "Approvals"
                 : "Loans";
 
+  const handleLogout = async () => {
+    setLogoutError("");
+    if (
+      !user &&
+      !isBackendConfigured() &&
+      localStorage.getItem("hsl_demo_user")
+    ) {
+      localStorage.removeItem("hsl_demo_user");
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : "Could not sign out.",
+      );
+    }
+  };
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -361,6 +451,7 @@ function Shell({ children }: { children: ReactNode }) {
             src={logo}
             alt="Highway Speed Loan logo"
             className="brand-mark"
+            style={{ border: "2px solid #eee", objectFit: "cover" }}
           />
           <span>
             <b>Highway Speed</b>
@@ -416,10 +507,10 @@ function Shell({ children }: { children: ReactNode }) {
           >
             <span>▥</span>Reports
           </Link>
-          <Link to="/admin/loans">
+          <Link className={isUsers ? "active" : ""} to="/admin/users">
             <span>♙</span>Users
           </Link>
-          <Link to="/admin/loans">
+          <Link className={isSettings ? "active" : ""} to="/admin/settings">
             <span>⚙</span>Settings
           </Link>
         </nav>
@@ -434,12 +525,19 @@ function Shell({ children }: { children: ReactNode }) {
           <div>Highway Speed Loan / {sectionLabel}</div>
           <div className="profile">
             <span>21 Oct 2026 · End of day</span>
-            <i>MP</i>
+            <i>{user?.email.slice(0, 2).toUpperCase() ?? "AD"}</i>
             <span>
-              <b>Dinesh Perera</b>
-              <small>Administrator</small>
+              <b>{user?.email}</b>
+              <small>{user?.role === "admin" ? "Administrator" : user?.role}</small>
             </span>
-            <b className="chevron">⌄</b>
+            {logoutError && <span role="alert">{logoutError}</span>}
+            <button
+              type="button"
+              className="text-button profile-signout"
+              onClick={() => void handleLogout()}
+            >
+              Sign out
+            </button>
           </div>
         </header>
         {children}

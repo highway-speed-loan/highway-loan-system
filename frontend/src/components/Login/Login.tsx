@@ -1,25 +1,45 @@
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState, type FormEvent } from "react";
 import { ShieldCheck, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { useAuth } from "../../auth/useAuth";
+import { useNavigate } from "react-router";
 import logo from "../../assets/highway-speed-loan-logo.jpeg";
 import { isBackendConfigured } from "../../services/apiClient";
 import "./Login.css";
 
 export default function Login() {
+  const { error: authError, login, status } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const showDevAdminBypass = !isBackendConfigured();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    if (status === "authenticated") {
+      navigate("/admin/dashboard", { replace: true });
+    }
+  }, [navigate, status]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setMessage(
-      "Authentication service is not connected yet. Use the Admin Demo Bypass below or contact your administrator."
-    );
+    setMessage("");
+    setSubmitting(true);
+    try {
+      await login(email, password, remember);
+      navigate("/admin/dashboard", { replace: true });
+    } catch (loginError) {
+      setMessage(
+        loginError instanceof Error
+          ? loginError.message
+          : "Could not sign in. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleAdminBypass = () => {
@@ -171,15 +191,15 @@ export default function Login() {
 
               </div>
 
-              {message && (
+              {(message || (status === "error" ? authError : "")) && (
                 <p className="login-message" role="alert">
-                  {message}
+                  {message || authError}
                 </p>
               )}
 
               {/* SIGN IN */}
-              <button type="submit" className="login-submit">
-                Sign in
+              <button type="submit" className="login-submit" disabled={submitting}>
+                {submitting ? "Signing in..." : "Sign in"}
               </button>
 
               {showDevAdminBypass && (
