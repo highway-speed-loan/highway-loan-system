@@ -1,0 +1,450 @@
+/* ==========================================================================
+   M13 · Review Payment — Mobile Field-Officer Styles
+   Highway Speed Loan Mobile Web UI
+   ========================================================================== */
+
+/* Outer responsive wrapper (centers on desktop, full-width on mobile) */
+.m13-mobile-viewport {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Mobile Frame (standard ~420px mobile canvas) */
+.m13-mobile-frame {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
+}
+
+/* Top Header */
+.m13-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 20px 10px;
+  background-color: #ffffff;
+}
+
+.m13-back-btn {
+  background: none;
+  border: none;
+  padding: 6px;
+  margin-top: 2px;
+  margin-left: -6px;
+  color: #111827;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.m13-back-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.m13-header-title-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m13-header-title-box h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: #111827;
+}
+
+.m13-header-subtitle {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* Offline Banner */
+.m13-offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 12.5px;
+  color: #6b7280;
+  background-color: #fafafa;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.m13-offline-icon {
+  flex-shrink: 0;
+  color: #6b7280;
+}
+
+/* 3-Step Stepper */
+.m13-stepper {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.m13-step {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  position: relative;
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.m13-step-num {
+  font-weight: 600;
+}
+
+.m13-step-label {
+  font-weight: 500;
+}
+
+.m13-step-active {
+  color: #cb2628;
+}
+
+.m13-step-active .m13-step-num,
+.m13-step-active .m13-step-label {
+  font-weight: 700;
+}
+
+.m13-step-active .m13-step-line {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #cb2628;
+  border-radius: 2px;
+}
+
+/* Main Content Area */
+.m13-content {
+  flex: 1;
+  padding: 18px 20px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+/* Temporary M14 Notice Banner */
+.m13-saving-notice {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #7f1d1d;
+  line-height: 1.45;
+}
+
+.m13-saving-notice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.m13-saving-notice-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.m13-notice-close {
+  background: none;
+  border: none;
+  color: #991b1b;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.m13-notice-close:hover {
+  background-color: #fee2e2;
+}
+
+.m13-saving-notice p {
+  margin: 0;
+}
+
+/* Dark Charcoal Amount Summary Card */
+.m13-amount-card {
+  background-color: #1e1e24;
+  border-radius: 16px;
+  padding: 22px 20px 20px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.m13-amount-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #9ca3af;
+  margin-bottom: 8px;
+}
+
+.m13-amount-val {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  margin-bottom: 14px;
+  line-height: 1.15;
+}
+
+.m13-amount-sub {
+  font-size: 14px;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+/* White Details Card */
+.m13-details-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.m13-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+.m13-detail-label {
+  color: #6b7280;
+}
+
+.m13-detail-val {
+  color: #111827;
+  font-weight: 700;
+}
+
+.m13-card-divider {
+  border-top: 1px solid #f3f4f6;
+  margin: 2px 0;
+}
+
+/* Allocation Informational Note */
+.m13-note-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b7280;
+  padding: 2px 2px;
+}
+
+/* Action Buttons */
+.m13-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.m13-primary-btn {
+  height: 50px;
+  background-color: #cb2628;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(203, 38, 40, 0.2);
+  transition: all 0.15s;
+}
+
+.m13-primary-btn:hover:not(:disabled) {
+  background-color: #b71f22;
+}
+
+.m13-primary-btn:disabled {
+  background-color: #e5e7eb;
+  color: #6b7280;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.m13-secondary-btn {
+  height: 50px;
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.m13-secondary-btn:hover:not(:disabled) {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.m13-secondary-btn:disabled {
+  background-color: #f9fafb;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+  cursor: not-allowed;
+}
+
+/* Empty State Guard */
+.m13-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m13-empty-card {
+  text-align: center;
+  padding: 30px 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.m13-empty-icon {
+  color: #cb2628;
+}
+
+.m13-empty-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.m13-empty-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* Mobile Bottom Navigation */
+.m13-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 6px 12px 2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 10;
+}
+
+.m13-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  text-decoration: none;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: color 0.15s;
+}
+
+.m13-nav-item:hover {
+  color: #111827;
+}
+
+.m13-nav-active {
+  color: #cb2628 !important;
+  font-weight: 700;
+}
+
+.m13-nav-icon-wrap {
+  background-color: #fef2f2;
+  padding: 4px 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cb2628;
+}
+
+.m13-home-indicator {
+  width: 130px;
+  height: 4px;
+  background-color: #111827;
+  border-radius: 100px;
+  margin: 6px auto 4px;
+  flex-basis: 100%;
+}
+
+/* Responsive media queries */
+@media (max-width: 480px) {
+  .m13-mobile-viewport {
+    background-color: #ffffff;
+  }
+
+  .m13-mobile-frame {
+    box-shadow: none;
+    max-width: 100%;
+  }
+
+  .m13-bottom-nav {
+    position: fixed;
+  }
+}
