@@ -25,12 +25,14 @@ import {
 import {
   Link,
   Navigate,
+  Outlet,
   Route,
   Routes,
   useLocation,
   useNavigate,
   useParams,
 } from "react-router";
+import { useAuth } from "./auth/useAuth";
 
 type Loan = {
   id: string;
@@ -185,6 +187,7 @@ function App() {
       <Route path="/field" element={<Navigate to="/field/login" replace />} />
       <Route path="/field/login" element={<FieldLogin />} />
       <Route path="/field/profile" element={<FieldProfile />} />
+<Route element={<RequireAuth />}>
       <Route path="/admin/users" element={<Shell><Users /></Shell>} />
       <Route path="/admin/settings" element={<Shell><Settings /></Shell>} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
@@ -326,12 +329,29 @@ function App() {
           </Shell>
         }
       />
+      </Route>
     </Routes>
   );
 }
 
+function RequireAuth() {
+  const { status, user } = useAuth();
+
+  if (status === "loading") {
+    return <main className="content">Checking your sign-in...</main>;
+  }
+  if (status !== "authenticated" || !user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+}
+
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
   const isPayments = pathname.startsWith("/admin/payments");
@@ -352,6 +372,18 @@ function Shell({ children }: { children: ReactNode }) {
         : pathname.startsWith("/admin/approvals")
           ? "Approvals"
           : "Loans";
+
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : "Could not sign out.",
+      );
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -421,12 +453,19 @@ function Shell({ children }: { children: ReactNode }) {
           <div>Highway Speed Loan / {sectionLabel}</div>
           <div className="profile">
             <span>21 Oct 2026 · End of day</span>
-            <i>DP</i>
+            <i>{user?.email.slice(0, 2).toUpperCase() ?? "AD"}</i>
             <span>
-              <b>Dinesh Perera</b>
-              <small>Administrator</small>
+              <b>{user?.email}</b>
+              <small>{user?.role === "admin" ? "Administrator" : user?.role}</small>
             </span>
-            <b className="chevron">⌄</b>
+            {logoutError && <span role="alert">{logoutError}</span>}
+            <button
+              type="button"
+              className="text-button profile-signout"
+              onClick={() => void handleLogout()}
+            >
+              Sign out
+            </button>
           </div>
         </header>
         {children}
