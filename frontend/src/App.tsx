@@ -1,3 +1,4 @@
+import logo from "./assets/highway-speed-loan-logo.jpeg";
 import Login from "./components/Login/Login";
 import Dashboard from './pages/Dashboard';
 import Customers from './pages/Customers';
@@ -5,6 +6,9 @@ import CustomerAccount from './pages/CustomerAccount';
 import EditCustomer from './pages/EditCustomer';
 import Payments from './pages/Payments';
 import ReceiptsPrinter from './pages/ReceiptsPrinter';
+import OverdueAccounts from './pages/OverdueAccounts';
+import DebtRecovery from './pages/DebtRecovery';
+import Reports from './pages/Reports';
 import Users from './pages/Users';
 import Settings from './pages/Settings';
 import FieldLogin from './pages/field/FieldLogin';
@@ -33,6 +37,7 @@ import {
   useParams,
 } from "react-router";
 import { useAuth } from "./auth/useAuth";
+import { isBackendConfigured } from "./services/apiClient";
 
 type Loan = {
   id: string;
@@ -254,6 +259,30 @@ function App() {
             <ReceiptsPrinter key="printer-unavailable" />
           </Shell>
         }
+      />
+      <Route
+        path="/admin/overdue"
+        element={
+          <Shell>
+            <OverdueAccounts />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/recovery"
+        element={
+          <Shell>
+            <DebtRecovery />
+          </Shell>
+        }
+      />
+      <Route
+        path="/admin/reports"
+        element={
+          <Shell>
+            <Reports />
+          </Shell>
+        }
       />     
      <Route
         path="/admin/loans"
@@ -336,11 +365,13 @@ function App() {
 
 function RequireAuth() {
   const { status, user } = useAuth();
+  const hasDemoSession =
+    !isBackendConfigured() && Boolean(localStorage.getItem("hsl_demo_user"));
 
   if (status === "loading") {
     return <main className="content">Checking your sign-in...</main>;
   }
-  if (status !== "authenticated" || !user) {
+  if (!hasDemoSession && (status !== "authenticated" || !user)) {
     return <Navigate to="/login" replace />;
   }
 
@@ -355,9 +386,20 @@ function Shell({ children }: { children: ReactNode }) {
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
   const isPayments = pathname.startsWith("/admin/payments");
+  const isOverdue = pathname.startsWith("/admin/overdue");
+  const isRecovery = pathname.startsWith("/admin/recovery");
+  const isReports = pathname.startsWith("/admin/reports");
   const isUsers = pathname === "/admin/users";
   const isSettings = pathname === "/admin/settings";
-  const isLoansSection = !isDashboard && !isCustomers && !isPayments && !isUsers && !isSettings;
+  const isLoansSection =
+    !isDashboard &&
+    !isCustomers &&
+    !isPayments &&
+    !isOverdue &&
+    !isRecovery &&
+    !isReports &&
+    !isUsers &&
+    !isSettings;
 
   const sectionLabel = isUsers
     ? "Users"
@@ -369,12 +411,28 @@ function Shell({ children }: { children: ReactNode }) {
       ? "Customers"
       : isPayments
         ? "Payments"
-        : pathname.startsWith("/admin/approvals")
-          ? "Approvals"
-          : "Loans";
+        : isOverdue
+          ? "Overdue"
+          : isRecovery
+            ? "Debt recovery"
+            : isReports
+              ? "Reports"
+              : pathname.startsWith("/admin/approvals")
+                ? "Approvals"
+                : "Loans";
 
   const handleLogout = async () => {
     setLogoutError("");
+    if (
+      !user &&
+      !isBackendConfigured() &&
+      localStorage.getItem("hsl_demo_user")
+    ) {
+      localStorage.removeItem("hsl_demo_user");
+      navigate("/login", { replace: true });
+      return;
+    }
+
     try {
       await logout();
       navigate("/login", { replace: true });
@@ -389,7 +447,12 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <aside className="sidebar">
         <Link className="brand" to="/admin/dashboard">
-          <span className="brand-mark">H</span>
+          <img
+            src={logo}
+            alt="Highway Speed Loan logo"
+            className="brand-mark"
+            style={{ border: "2px solid #eee", objectFit: "cover" }}
+          />
           <span>
             <b>Highway Speed</b>
             <small>LOAN MANAGEMENT</small>
@@ -426,13 +489,22 @@ function Shell({ children }: { children: ReactNode }) {
           <Link className="sub-link" to="/admin/payments/receipts">
             Receipts &amp; printer
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isOverdue ? "active" : ""}
+            to="/admin/overdue"
+          >
             <span>◷</span>Overdue
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isRecovery ? "active" : ""}
+            to="/admin/recovery"
+          >
             <span>♧</span>Recovery
           </Link>
-          <Link to="/admin/loans">
+          <Link
+            className={isReports ? "active" : ""}
+            to="/admin/reports"
+          >
             <span>▥</span>Reports
           </Link>
           <Link className={isUsers ? "active" : ""} to="/admin/users">

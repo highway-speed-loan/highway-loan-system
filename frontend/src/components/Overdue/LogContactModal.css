@@ -1,0 +1,118 @@
+.ovd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 23, 29, 0.48);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 40;
+}
+
+.ovd-modal {
+  width: 100%;
+  max-width: 560px;
+  padding: 24px;
+  box-shadow: 0 20px 44px rgba(18, 18, 24, 0.22);
+}
+
+.ovd-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ovd-modal-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #232329;
+  margin-bottom: 4px;
+}
+
+.ovd-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ovd-modal-close:hover {
+  background: #f5f5f7;
+  color: #232329;
+}
+
+.ovd-modal-form {
+  display: grid;
+  gap: 16px;
+}
+
+.ovd-modal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.ovd-field {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #232329;
+}
+
+.ovd-field input,
+.ovd-field select,
+.ovd-field textarea {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #232329;
+}
+
+.ovd-field input,
+.ovd-field select {
+  height: 44px;
+}
+
+.ovd-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.ovd-modal-error {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff0ef;
+  border: 1px solid #f7d0cd;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ovd-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ovd-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .ovd-modal-row {
+    grid-template-columns: 1fr;
+  }
+}

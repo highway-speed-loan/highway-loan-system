@@ -231,6 +231,28 @@
   background: #ad1f22;
 }
 
+.login-bypass {
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  border: 1px solid #dcdce2;
+  border-radius: 15px;
+  background: #f8f8fa;
+  color: #242329;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.login-bypass:hover {
+  background: #f0f0f4;
+  border-color: #c8c8d2;
+}
+
 /* SECURITY NOTICE */
 
 .login-security {

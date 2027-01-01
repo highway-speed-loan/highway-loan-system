@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ShieldCheck, Eye, EyeOff } from "lucide-react";
-import { useNavigate } from "react-router";
+import { ShieldCheck, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useAuth } from "../../auth/useAuth";
+import { useNavigate } from "react-router";
 import logo from "../../assets/highway-speed-loan-logo.jpeg";
+import { isBackendConfigured } from "../../services/apiClient";
 import "./Login.css";
 
 export default function Login() {
@@ -14,6 +15,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const showDevAdminBypass = !isBackendConfigured();
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -37,6 +40,18 @@ export default function Login() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleAdminBypass = () => {
+    localStorage.setItem(
+      "hsl_demo_user",
+      JSON.stringify({
+        name: "Dinesh Perera",
+        role: "Administrator",
+        branch: "Colombo Branch",
+      })
+    );
+    navigate("/admin/dashboard");
   };
 
   return (
@@ -186,6 +201,17 @@ export default function Login() {
               <button type="submit" className="login-submit" disabled={submitting}>
                 {submitting ? "Signing in..." : "Sign in"}
               </button>
+
+              {showDevAdminBypass && (
+                <button
+                  type="button"
+                  className="login-bypass"
+                  onClick={handleAdminBypass}
+                >
+                  <span>Continue as Admin (Demo)</span>
+                  <ArrowRight size={16} />
+                </button>
+              )}
 
             </form>
 
