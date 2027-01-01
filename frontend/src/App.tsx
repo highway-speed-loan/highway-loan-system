@@ -29,15 +29,12 @@ import {
 import {
   Link,
   Navigate,
-  Outlet,
   Route,
   Routes,
   useLocation,
   useNavigate,
   useParams,
 } from "react-router";
-import { useAuth } from "./auth/useAuth";
-import { isBackendConfigured } from "./services/apiClient";
 
 type Loan = {
   id: string;
@@ -192,7 +189,6 @@ function App() {
       <Route path="/field" element={<Navigate to="/field/login" replace />} />
       <Route path="/field/login" element={<FieldLogin />} />
       <Route path="/field/profile" element={<FieldProfile />} />
-<Route element={<RequireAuth />}>
       <Route path="/admin/users" element={<Shell><Users /></Shell>} />
       <Route path="/admin/settings" element={<Shell><Settings /></Shell>} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
@@ -358,31 +354,36 @@ function App() {
           </Shell>
         }
       />
-      </Route>
     </Routes>
   );
 }
 
-function RequireAuth() {
-  const { status, user } = useAuth();
-  const hasDemoSession =
-    !isBackendConfigured() && Boolean(localStorage.getItem("hsl_demo_user"));
-
-  if (status === "loading") {
-    return <main className="content">Checking your sign-in...</main>;
+function getDemoUser(): { name: string; role: string } {
+  try {
+    const raw = localStorage.getItem("hsl_demo_user");
+    if (raw) {
+      const parsed = JSON.parse(raw) as { name?: string; role?: string };
+      return {
+        name: parsed.name || "Dinesh Perera",
+        role: parsed.role || "Administrator",
+      };
+    }
+  } catch {
+    // Ignore invalid local storage value and fall back to default demo profile.
   }
-  if (!hasDemoSession && (status !== "authenticated" || !user)) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return <Outlet />;
+  return { name: "Dinesh Perera", role: "Administrator" };
 }
 
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const [logoutError, setLogoutError] = useState("");
+  const demoUser = getDemoUser();
+  const initials = demoUser.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "AD";
   const isDashboard = pathname === "/admin/dashboard";
   const isCustomers = pathname.startsWith("/admin/customers");
   const isPayments = pathname.startsWith("/admin/payments");
@@ -421,26 +422,9 @@ function Shell({ children }: { children: ReactNode }) {
                 ? "Approvals"
                 : "Loans";
 
-  const handleLogout = async () => {
-    setLogoutError("");
-    if (
-      !user &&
-      !isBackendConfigured() &&
-      localStorage.getItem("hsl_demo_user")
-    ) {
-      localStorage.removeItem("hsl_demo_user");
-      navigate("/login", { replace: true });
-      return;
-    }
-
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      setLogoutError(
-        error instanceof Error ? error.message : "Could not sign out.",
-      );
-    }
+  const handleLogout = () => {
+    localStorage.removeItem("hsl_demo_user");
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -525,16 +509,15 @@ function Shell({ children }: { children: ReactNode }) {
           <div>Highway Speed Loan / {sectionLabel}</div>
           <div className="profile">
             <span>21 Oct 2026 · End of day</span>
-            <i>{user?.email.slice(0, 2).toUpperCase() ?? "AD"}</i>
+            <i>{initials}</i>
             <span>
-              <b>{user?.email}</b>
-              <small>{user?.role === "admin" ? "Administrator" : user?.role}</small>
+              <b>{demoUser.name}</b>
+              <small>{demoUser.role}</small>
             </span>
-            {logoutError && <span role="alert">{logoutError}</span>}
             <button
               type="button"
               className="text-button profile-signout"
-              onClick={() => void handleLogout()}
+              onClick={handleLogout}
             >
               Sign out
             </button>
