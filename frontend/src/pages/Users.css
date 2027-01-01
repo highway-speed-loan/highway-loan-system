@@ -1,0 +1,15 @@
+.roles-card { padding: 20px; }
+.roles-card h2, .user-form h2 { font-size: 16px; margin-bottom: 4px; }
+.role-row { display: grid; grid-template-columns: 150px 110px 1fr; align-items: center; gap: 12px; padding: 16px 4px; border-top: 1px solid var(--border); font-size: 13px; }
+.role-row:first-of-type { margin-top: 16px; }
+.role-row .status { justify-self: start; }
+.user-form { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.user-form h2, .user-form .action-row, .user-error { grid-column: 1 / -1; }
+.user-form label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }
+.user-form input, .user-form select { height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 400; background: #fff; min-width: 0; }
+.user-error { color: #b42318; font-size: 12px; }
+@media (max-width: 700px) {
+  .user-form { grid-template-columns: 1fr; }
+  .role-row { grid-template-columns: 1fr auto; }
+  .role-row p { grid-column: 1 / -1; }
+}
