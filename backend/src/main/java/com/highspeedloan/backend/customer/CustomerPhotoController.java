@@ -21,6 +21,22 @@ class CustomerPhotoController {
         this.db = db;
     }
 
+    @GetMapping
+    @Transactional
+    public ResponseEntity<byte[]> download(@PathVariable String id) {
+        var customer = db.find(Customer.class, id, LockModeType.PESSIMISTIC_READ);
+        if (customer == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
+        try {
+            var bytes = java.nio.file.Files.readAllBytes(photos.path(customer.photoKey));
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                    .contentType(MediaType.parseMediaType(customer.photoContentType)).body(bytes);
+        } catch (java.nio.file.NoSuchFileException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found");
+        } catch (java.io.IOException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot read photograph");
+        }
+    }
+
     @Transactional
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CustomerResponses.Identity upload(@PathVariable String id, @RequestParam("file") MultipartFile file) {
