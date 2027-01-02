@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.*;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "customers")
 class Customer {
     @Id String id;
