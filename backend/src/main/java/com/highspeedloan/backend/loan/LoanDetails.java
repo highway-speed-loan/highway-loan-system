@@ -17,9 +17,9 @@ class LoanDetails {
 
     @Transactional(readOnly = true)
     public Details get(String id) {
-        Loan loan = store.db.find(Loan.class, id);
+        Loan loan = store.entityManager().find(Loan.class, id);
         if (loan == null) throw new NoSuchElementException("Unknown loan");
-        var schedule = store.db.createQuery("""
+        var schedule = store.entityManager().createQuery("""
                 from InstallmentSchedule where loanId = :id order by installmentNo
                 """, InstallmentSchedule.class).setParameter("id", id).getResultList().stream()
                 .map(i -> new Row(i.installmentNo, i.dueDate, i.amount, i.paidAmount)).toList();

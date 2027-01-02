@@ -21,7 +21,7 @@ class LoanRegister {
                 || !Set.of("asc", "desc").contains(sort))
             throw new IllegalArgumentException("Invalid status, term or sort");
         String order = sort.equals("asc") ? "asc" : "desc";
-        var rows = store.db.createQuery("""
+        var rows = store.entityManager().createQuery("""
                 from Loan l where (:state = '' or l.status = :state)
                 and (:term = 0 or l.termMonths = :term)
                 and (locate(:q, lower(l.id)) > 0 or locate(:q, lower(l.customerId)) > 0

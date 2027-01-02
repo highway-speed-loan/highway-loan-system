@@ -39,7 +39,7 @@ class Origination {
         r.submittedAt = Instant.now();
         r.submittedBy = actor;
         r.status = "PENDING";
-        store.db.persist(r);
+        store.entityManager().persist(r);
         return RequestView.of(r);
     }
 }

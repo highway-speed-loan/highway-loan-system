@@ -53,8 +53,8 @@ class LoanWorkflowTest {
         decisions.approve(id, "owner");
         assertEquals(0, store.active(customer, false));
         var loan = disbursement.issue(id, "owner");
-        store.db.flush();
-        store.db.clear();
+        store.entityManager().flush();
+        store.entityManager().clear();
         var detail = details.get(loan.id());
         assertEquals(loan.startDate().plusDays(1), detail.schedule().getFirst().dueDate());
         assertEquals(loan.startDate().plusMonths(2), detail.schedule().getLast().dueDate());

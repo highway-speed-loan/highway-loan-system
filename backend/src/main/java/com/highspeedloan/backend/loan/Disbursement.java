@@ -33,8 +33,8 @@ class Disbursement {
         loan.totalRepayable = plan.totalRepayable();
         loan.outstanding = loan.totalRepayable;
         loan.status = "CURRENT";
-        store.db.persist(loan);
-        for (var due : plan.schedule()) store.db.persist(new InstallmentSchedule(loan.id, due));
+        store.entityManager().persist(loan);
+        for (var due : plan.schedule()) store.entityManager().persist(new InstallmentSchedule(loan.id, due));
         r.status = "DISBURSED";
         return LoanView.of(loan);
     }

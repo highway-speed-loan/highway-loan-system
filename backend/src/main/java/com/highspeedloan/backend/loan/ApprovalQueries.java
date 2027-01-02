@@ -21,7 +21,7 @@ class ApprovalQueries {
             int activeLoans, int maxActiveLoans, boolean eligible, RepaymentPlan preview) {}
 
     public Queue pending() {
-        var rows = store.db.createQuery("""
+        var rows = store.entityManager().createQuery("""
                 from LoanRequest where status = 'PENDING' order by submittedAt, id
                 """, LoanRequest.class).getResultList().stream().map(RequestView::of).toList();
         return new Queue(rows.size(), rows);

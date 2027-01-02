@@ -9,7 +9,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 class LoanStore {
-    @PersistenceContext EntityManager db;
+    @PersistenceContext private EntityManager db;
+
+    EntityManager entityManager() { return db; }
 
     String nextId(boolean request) {
         String sql = request ? "select nextval('loan_request_seq')" : "select nextval('loan_seq')";
