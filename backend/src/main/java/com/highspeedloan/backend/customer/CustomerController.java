@@ -11,8 +11,17 @@ import org.springframework.web.bind.annotation.*;
 class CustomerController {
     private final CustomerRegistration registration;
 
-    CustomerController(CustomerRegistration registration) {
+    private final CustomerUpdates updates;
+
+    CustomerController(CustomerRegistration registration, CustomerUpdates updates) {
         this.registration = registration;
+        this.updates = updates;
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('OWNER')")
+    public CustomerResponses.Identity update(@PathVariable String id, @Valid @RequestBody CustomerInput input) {
+        return updates.update(id, input);
     }
 
     @PostMapping
