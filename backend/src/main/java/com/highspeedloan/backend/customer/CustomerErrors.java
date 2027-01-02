@@ -11,6 +11,17 @@ import org.springframework.web.server.ResponseStatusException;
 @Order(0)
 @RestControllerAdvice(basePackageClasses = CustomerInput.class)
 class CustomerErrors {
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    ResponseEntity<?> malformed() {
+        return error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request body or missing file"));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<?> oversized() {
+        return error(new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Photo exceeds 5 MB"));
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<?> conflict() {
         return error(new ResponseStatusException(HttpStatus.CONFLICT, "Customer record conflicts with existing data"));
