@@ -9,8 +9,16 @@ import org.springframework.web.bind.annotation.*;
 class CustomerAccountController {
     private final CustomerAccount accounts;
 
-    CustomerAccountController(CustomerAccount accounts) {
+    private final CustomerLookupService lookup;
+
+    CustomerAccountController(CustomerAccount accounts, CustomerLookupService lookup) {
         this.accounts = accounts;
+        this.lookup = lookup;
+    }
+
+    @GetMapping("/eligibility")
+    public CustomerLookupService.Eligibility eligibility(@PathVariable String id) {
+        return lookup.eligibility(id);
     }
 
     @GetMapping
