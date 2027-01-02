@@ -11,9 +11,16 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.util.ReflectionTestUtils;
 
 class EmailAlertServiceTest {
-    @SuppressWarnings("unchecked") @Test void failedEmailIsRecordedAndRetried() {
-        ObjectProvider<JavaMailSender> provider=mock(ObjectProvider.class); JavaMailSender sender=mock(JavaMailSender.class);
-        when(provider.getIfAvailable()).thenReturn(sender);
+    private ObjectProvider<JavaMailSender> providerOf(JavaMailSender sender) {
+        return new ObjectProvider<>() {
+            @Override public JavaMailSender getObject() { return sender; }
+            @Override public JavaMailSender getIfAvailable() { return sender; }
+        };
+    }
+
+    @Test void failedEmailIsRecordedAndRetried() {
+        JavaMailSender sender=mock(JavaMailSender.class);
+        ObjectProvider<JavaMailSender> provider=providerOf(sender);
         OverdueAlertRepository repo=mock(OverdueAlertRepository.class);
         OverdueAlert previous=new OverdueAlert("L","C",OverdueAlert.AlertType.DAY_4_EMAIL_REMINDER,"x@y",OverdueAlert.DeliveryStatus.FAILED,java.time.Instant.now(),"offline");
         when(repo.findByLoanIdAndType("L",OverdueAlert.AlertType.DAY_4_EMAIL_REMINDER)).thenReturn(java.util.Optional.of(previous));
@@ -26,7 +33,7 @@ class EmailAlertServiceTest {
     @Test void missingConfigurationIsQueuedNotReportedSent() {
         OverdueAlertRepository repo=mock(OverdueAlertRepository.class); when(repo.findByLoanIdAndType(anyString(),any())).thenReturn(java.util.Optional.empty());
         when(repo.save(any())).thenAnswer(i->i.getArgument(0));
-        EmailAlertService service=new EmailAlertService(mock(ObjectProvider.class),repo);
+        EmailAlertService service=new EmailAlertService(providerOf(null),repo);
         assertEquals(OverdueAlert.DeliveryStatus.QUEUED,service.deliver("L","C","Borrower","b@example.com","reminder").getStatus());
     }
 }
