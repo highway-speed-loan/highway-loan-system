@@ -8,9 +8,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 @Component
-record CustomerAccount(CustomerRecords records, JdbcClient jdbc) {
+record CustomerAccount(CustomerRecords records, JdbcClient jdbc, Optional<CustomerPayments> payments) {
     record Profile(@JsonUnwrapped CustomerResponses.Identity identity, int activeLoans, int maxLoans,
-                   String currentBalance, String latestLoan, List<Loan> loans) {}
+                   String currentBalance, String latestLoan, List<Loan> loans,
+                   List<CustomerPayments.Payment> recentPayments) {}
     record Loan(String id, String status, String balance, String subtitle) {}
     record Balance(String id, String status, BigDecimal outstanding) {
         boolean active() {
@@ -36,6 +37,7 @@ record CustomerAccount(CustomerRecords records, JdbcClient jdbc) {
         var active = loans.stream().filter(Balance::active).toList();
         var total = active.stream().map(Balance::outstanding).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new Profile(identity, active.size(), CustomerDirectory.MAX_LOANS, money(total),
-                loans.isEmpty() ? "" : loans.getFirst().id(), loans.stream().map(Balance::view).toList());
+                loans.isEmpty() ? "" : loans.getFirst().id(), loans.stream().map(Balance::view).toList(),
+                payments.map(source -> source.recent(id, 5)).orElseGet(List::of));
     }
 }
