@@ -14,7 +14,7 @@ record CustomerInput(
     CustomerInput {
         name = clean(name);
         nic = clean(nic).toUpperCase(Locale.ROOT);
-        mobile = clean(mobile).replaceAll("[ -]", "");
+        mobile = clean(mobile).replaceAll("[ -]", "").replaceFirst("^[+]94", "0");
         email = clean(email);
         street = clean(street);
         city = clean(city);

@@ -29,6 +29,13 @@ record CustomerDirectory(JdbcClient jdbc) {
                 case when :sort = '-id' then length(c.id) end desc,
                 case when :sort = '-id' then c.id end desc, length(c.id), c.id
                 """).param("limit", MAX_LOANS).param("minimum", minimum).param("maximum", maximum)
-                .param("q", search).param("mobile", search).param("sort", order).query(Row.class).list();
+                .param("q", search.strip()).param("mobile", mobileSearch(search))
+                .param("sort", order).query(Row.class).list();
+    }
+
+    private static String mobileSearch(String search) {
+        String value = search.strip().replaceAll("[ -]", "");
+        if (value.isEmpty()) return search.strip();
+        return value.startsWith("+94") ? "0" + value.substring(3) : value;
     }
 }
